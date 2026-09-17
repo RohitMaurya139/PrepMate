@@ -1,0 +1,34 @@
+# Extra ignore patterns for code-review-graph (v2.3.6).
+#
+# WHY THESE LOOK ODD
+#
+# The tool's built-in patterns are written as `node_modules/**`, and it also
+# reads .gitignore. Both are enough on Linux and macOS. On Windows there is a
+# gap:
+#
+#   1. collect_all_files() prefers `git ls-files`. When that returns nothing --
+#      a repository with no commits yet, for instance -- it falls back to a
+#      filesystem walk, and that walk builds paths with os.sep, so they arrive
+#      as `backend\gateway\node_modules\express\index.js`.
+#   2. _should_ignore() matches with fnmatch and then with PurePosixPath().parts.
+#      Neither understands a backslash separator, so `node_modules/**` does not
+#      match the path above and the directory is indexed.
+#
+# That happened here: a build run before this repo had any commits walked 38,095
+# JavaScript files, 37,713 of them inside node_modules, and produced a 1.7 GB
+# graph.db that never finished postprocessing.
+#
+# fnmatch's `*` DOES cross path separators, so the patterns below hold for both
+# `a/b` and `a\b` and close the gap regardless of which enumeration path runs.
+# Keep them separator-agnostic: a pattern containing `/` re-opens the bug.
+
+*node_modules*
+*__pycache__*
+*.code-review-graph*
+
+# Build output and runtime artefacts. These are in .gitignore too, which covers
+# the `git ls-files` path; these lines cover the filesystem-walk fallback.
+# `?` matches the single separator character, whichever it is.
+*frontend?dist*
+*backend?uploads*
+*resume?uploads*
