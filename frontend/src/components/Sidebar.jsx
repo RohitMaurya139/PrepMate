@@ -44,8 +44,21 @@ const NAV_GROUPS = [
     {
         label: "Practice",
         items: [
-            { label: "Mock interviews", path: "/interview", Icon: Mic },
-            { label: "Reports", path: "/dashboard#interview-history", Icon: BarChart3, match: "/interview/" },
+            {
+                label: "Mock interviews",
+                path: "/interview",
+                Icon: Mic,
+                // The room, but not a report: those two share the /interview/ prefix.
+                current: (path) => path === "/interview" || (path.startsWith("/interview/") && !path.endsWith("/report")),
+            },
+            {
+                label: "Reports",
+                path: "/dashboard#interview-history",
+                Icon: BarChart3,
+                // Only on an actual report. Matching its own base would light this
+                // up on the dashboard, since that is where the report list lives.
+                current: (path) => path.endsWith("/report"),
+            },
         ],
     },
     {
@@ -75,11 +88,12 @@ const initialsOf = (name) =>
               .slice(0, 2)
         : "U"
 
-/** A path is current when it matches, or when the item declares a broader prefix. */
+/** A path is current when the item says so, or when it matches the item's own route. */
 const isCurrent = (pathname, item) => {
+    if (item.current) return item.current(pathname)
+
     const base = item.path.split("#")[0]
 
-    if (item.match) return pathname.startsWith(item.match) || pathname === base
     return pathname === base || pathname.startsWith(`${base}/`)
 }
 

@@ -36,3 +36,7 @@ Thumbs.db
 # Design handoff: keep the spec and tokens, not the 1.7MB prototype bundle
 design/*.zip
 design/design_handoff_fresherai_redesign/designs/
+
+# Temporary per-screen redesign verification (not part of the deliverable)
+frontend/screen-check.mjs
+frontend/tests/screenshots/check-*.png
