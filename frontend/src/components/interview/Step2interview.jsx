@@ -3,7 +3,7 @@ import { useState } from 'react'
 import maleVideo from "../../assets/male-ai.mp4"
 import femaleVideo from "../../assets/female-ai.mp4"
 import { AnimatePresence, motion } from "motion/react"
-import { FiArrowRight, FiCamera, FiCameraOff, FiClock, FiCode, FiMessageSquare, FiMic, FiMicOff } from 'react-icons/fi'
+import { ArrowRight, Code, Mic, MicOff, Video, VideoOff } from 'lucide-react'
 import CodeEditor from './CodeEditor'
 import Timer from './Timer'
 import { getInterview, submitAnswer } from '../../apis/interview.api'
@@ -69,8 +69,13 @@ function Step2interview({ interviewData, user }) {
   useEffect(() => { voiceRef.current = selectedVoice; }, [selectedVoice]);
 
   const videoSource = voiceGender === "female" ? femaleVideo : maleVideo
-  const progress = ((currentIndex + 1) / (interviewData.totalQuestions)) * 100
   const showMicon = micOn && !isAIPlaying
+
+  // The count is the progress now, so the separate progress bar is gone.
+  const wordCount = answer.trim() ? answer.trim().split(/\s+/).length : 0
+  const initials = user?.name
+    ? user.name.split(" ").map((part) => part[0]).join("").toUpperCase().slice(0, 2)
+    : "U"
 
   // -- Speech recognition --
 
@@ -415,7 +420,7 @@ function Step2interview({ interviewData, user }) {
    * the same answer twice, and a failure now keeps the typed answer on screen
    * to be retried instead of losing it to a crash.
    */
-  const handleSubmit = async ({ auto = false } = {}) => {
+  const handleSubmit = async ({ auto = false, announce = auto } = {}) => {
     if (submittingRef.current) return;
 
     const typed = (answerRef.current || "").trim();
@@ -433,7 +438,7 @@ function Step2interview({ interviewData, user }) {
     setNotice("");
 
     try {
-      if (auto) await speakText("Time is up. Submitting your answer now.");
+      if (announce) await speakText("Time is up. Submitting your answer now.");
 
       const result = await submitAnswer({
         interviewId: interviewData.interviewId,
@@ -461,6 +466,16 @@ function Step2interview({ interviewData, user }) {
 
   const submit = () => handleSubmit();
 
+  /**
+   * "Skip question", which the redesign puts beside Submit.
+   *
+   * It takes the path the expiring countdown already takes — the same sentinel
+   * answer, the same scoring call, the same advance — minus the spoken "time is
+   * up", which would be untrue when the candidate chose to move on. No new
+   * request, no new charge: the interview was paid for at the start.
+   */
+  const skipQuestion = () => handleSubmit({ auto: true, announce: false });
+
   useEffect(() => {
     if (timeLeft !== 0 || submittingRef.current) return;
 
@@ -469,22 +484,51 @@ function Step2interview({ interviewData, user }) {
   }, [timeLeft]);
 
   return (
-    <div className='min-h-screen bg-white flex items-center justify-center p-3 sm:p-5'>
+    <div className='flex min-h-screen flex-col bg-[var(--color-ink)] text-[var(--ink-text)]'>
 
+      {/* ── header ───────────────────────────────────────────────── */}
+      <header className='flex flex-wrap items-center gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] px-[var(--space-6)] py-[var(--space-3)]'>
+        <div className='flex items-center gap-[var(--space-2)]'>
+          <span
+            aria-hidden="true"
+            className='grid h-[26px] w-[26px] place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display text-[15px] leading-none text-[var(--color-accent-300)]'
+          >
+            F
+          </span>
+          <span className='font-display text-[16px] font-semibold tracking-[-0.01em]'>FresherAI</span>
+        </div>
 
-      {codeOpen && <CodeEditor onClose={()=>setCodeOpen(false)} onSubmitCode={handleSubmitCode} />}
+        <span className='h-5 w-px bg-[rgba(243,242,242,0.18)]' aria-hidden="true" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className='w-full max-w-5xl bg-[#0E1016] border border-white/10 rounded-2xl sm:rounded-[24px] overflow-hidden shadow-[0_0_60px_rgba(255,255,255,.03)] grid lg:grid-cols-[36%_64%]'>
-        {/* left */}
+        <div className='flex min-w-0 flex-1 flex-wrap items-baseline gap-[var(--space-2)]'>
+          <span className='text-[13px] text-[var(--ink-text-60)]'>
+            {interviewData.type === "hr" ? "HR interview" : "Technical interview"}
+          </span>
+          {interviewData.role && <span className='font-display text-[16px]'>{interviewData.role}</span>}
+          {question.difficulty && (
+            <span className='whitespace-nowrap rounded-[2px] border border-[var(--color-accent-700)] px-[6px] py-[2px] text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]'>
+              {question.difficulty}
+            </span>
+          )}
+        </div>
 
-        <div className='flex flex-col border-b lg:border-b-0 lg:border-r border-white/8 p-4 sm:p-5 gap-3'>
+        <div className='flex items-center gap-[var(--space-4)]'>
+          <Timer timeLeft={timeLeft} />
+          <button
+            type="button"
+            onClick={() => navigate("/dashboard")}
+            className='cursor-pointer whitespace-nowrap rounded-[4px] border border-[rgba(243,242,242,0.25)] px-[var(--space-3)] py-[var(--space-2)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
+          >
+            End session
+          </button>
+        </div>
+      </header>
 
-          {/* Ai Video */}
-          <div className='relative rounded-xl overflow-hidden bg-black aspect-video'>
+      <main className='grid flex-1 items-stretch lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]'>
+
+        {/* ── left: the interviewer, and your own controls ────────── */}
+        <section className='flex flex-col gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] p-[var(--space-6)] lg:border-b-0 lg:border-r'>
+          <figure className='relative m-0'>
             <video
               src={videoSource}
               ref={aiVideoRef}
@@ -492,253 +536,267 @@ function Step2interview({ interviewData, user }) {
               playsInline
               preload="auto"
               loop
-              className="w-full h-full object-cover"
+              className='aspect-[4/3] w-full rounded-[2px] border border-[rgba(243,242,242,0.18)] object-cover'
+              style={{ filter: "sepia(0.18) saturate(0.85) contrast(1.05)" }}
             />
+
             {isAIPlaying && (
-              <div className='absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1'>
-                <div className='flex gap-0.5 items-end h-3'>
-                  {[1, 2, 3].map(i => (
-                    <motion.div
-                      key={i}
-                      className="w-0.5 bg-white rounded-full"
-                      animate={{ height: ["4px", "12px", "4px"] }}
-                      transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
+              <div className='absolute bottom-[var(--space-3)] left-[var(--space-3)] inline-flex items-center gap-[6px] rounded-[2px] border border-[var(--color-accent-700)] bg-[rgba(26,25,24,0.82)] px-[var(--space-2)] py-[4px]'>
+                <span className='motion-keep inline-flex h-[11px] items-end gap-[2px]' aria-hidden="true">
+                  {[1, 2, 3].map((bar) => (
+                    <i
+                      key={bar}
+                      className='block h-[11px] w-[2px] origin-bottom bg-[var(--color-accent-300)]'
+                      style={{ animation: `speakingBar${bar} 0.9s ease-in-out infinite` }}
                     />
                   ))}
-                </div>
-                <span className='text-[10px] text-white/80'>AI Speaking</span>
+                </span>
+                <span className='text-[11px] uppercase tracking-[0.06em] text-[var(--color-accent-200)]'>Speaking</span>
               </div>
             )}
-          </div>
+          </figure>
 
-          <div className='min-h-[52px] flex items-center'>
-            <AnimatePresence>
-              {subtitle &&
-                <motion.div
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className='w-full rounded-xl bg-white/5 border border-white/8 px-3 py-2'>
-                  <p className="text-xs text-white/65 leading-relaxed text-center">{subtitle}</p>
+          {/* The interviewer's last line, as a subtitle rather than a centred grey box. */}
+          <AnimatePresence mode="wait">
+            {subtitle && (
+              <motion.p
+                key={subtitle}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className='m-0 border-l border-[var(--color-accent-500)] pl-[var(--space-3)] text-[14px] italic leading-[1.7] text-[var(--ink-text-78)]'
+              >
+                {subtitle}
+              </motion.p>
+            )}
+          </AnimatePresence>
 
-                </motion.div>}
-
-             
-            </AnimatePresence>
-
-            
-          </div>
-
-
-          <div className='relative rounded-xl overflow-hidden bg-[#17181E] border border-white/8 aspect-video flex items-center justify-center'>
-            {cameraOn ?
-              <>
+          <div className='mt-auto flex flex-col gap-[var(--space-3)]'>
+            <div className='flex items-center gap-[var(--space-3)]'>
+              {cameraOn ? (
                 <video
                   ref={userVideoRef}
                   autoPlay
                   muted
                   playsInline
-                  className="w-full h-full object-cover scale-x-[-1]"
+                  aria-label="Your camera"
+                  className='h-[38px] w-[38px] scale-x-[-1] rounded-full border border-[rgba(243,242,242,0.25)] object-cover'
+                  style={{ filter: "sepia(0.18) saturate(0.85) contrast(1.05)" }}
                 />
-                <div className='absolute top-2 left-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-0.5'>
-                <span className="text-[10px] text-white/70">You</span>
-                </div>
-              </>
-              :
-              <div className='flex flex-col items-center gap-2'>
-                <div className='w-14 h-14 rounded-full bg-white/10 border border-white/15 flex items-center justify-center'>
-                <span className='text-2xl font-bold text-white'>{user?.name?.charAt(0).toUpperCase() ?? 'U'}</span>
-                </div>
-                <span className='text-xs text-white/35'>{user?.name?.split(" ")[0] ?? "You"}</span>
-                </div>}     
-          </div>
+              ) : (
+                <span className='grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-[rgba(243,242,242,0.25)] font-display text-[14px]'>
+                  {initials}
+                </span>
+              )}
 
-
-          <div className='flex flex-col items-center gap-1.5 pt-1'>
-            <div className='flex items-center justify-center gap-3'>
-              <motion.button
-              onClick={toggleMic}
-              aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
-              aria-pressed={micOn}
-              title={micOn ? "Mute microphone" : "Unmute microphone"}
-              whileHover={{ scale: 1.08 }} 
-              whileTap={{ scale: 0.93 }}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-all ${
-                  showMicon ? "bg-white/10 border-white/15 text-white" : "bg-red-500/20 border-red-500/30 text-red-400"
-                }`}>
-                  {showMicon ? <FiMic size={15}/> : <FiMicOff size={15}/>}
-
-              </motion.button>
-
-              <motion.button 
-              whileHover={{ scale: 1.08 }} 
-              whileTap={{ scale: 0.93 }}
-              onClick={toggleCamera}
-              aria-label={cameraOn ? "Turn camera off" : "Turn camera on"}
-              aria-pressed={cameraOn}
-              title={cameraOn ? "Turn camera off" : "Turn camera on"}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-all ${
-                  cameraOn ? "bg-white/10 border-white/15 text-white" : "bg-white/5 border-white/10 text-white/45 hover:text-white/70"
-                }`}>
-                  {cameraOn ? <FiCamera size={15}/> : <FiCameraOff size={15}/>}
-                
-
-              </motion.button>
-
-              <motion.button 
-              whileHover={{ scale: 1.08 }} 
-              whileTap={{ scale: 0.93 }}
-              onClick={()=>setCodeOpen(true)}
-              aria-label="Open code editor"
-              title="Open code editor"
-              className="w-10 h-10 rounded-xl flex items-center justify-center border bg-white/5 border-white/10 text-white/45 hover:text-white/70 hover:border-white/20 transition-all">
-
-                <FiCode size={15}/>
-                
-              </motion.button>
-
-
+              <span className='flex min-w-0 flex-1 flex-col'>
+                <span className='truncate text-[13px]'>{user?.name ?? "You"}</span>
+                <span className='text-[11px] text-[var(--ink-text-50)]'>
+                  {cameraOn ? "Camera on" : "Camera off"}
+                  {" · "}
+                  {showMicon ? "mic live" : micOn ? "mic paused" : "mic off"}
+                </span>
+              </span>
             </div>
 
-            <div className='min-h-[14px] flex items-center justify-center'>
-              {micOn && isAIPlaying && (
-                <span className="text-[10px] text-red-400/80">Mic paused — AI is speaking</span>)}
-            </div>
+            <div className='flex gap-[var(--space-2)]'>
+              <button
+                type="button"
+                onClick={toggleMic}
+                aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
+                aria-pressed={micOn}
+                title={micOn ? "Mute microphone" : "Unmute microphone"}
+                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+                  micOn
+                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+                }`}
+              >
+                {showMicon ? (
+                  <Mic size={15} strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <MicOff size={15} strokeWidth={1.6} aria-hidden="true" />
+                )}
+                {micOn ? "Mic on" : "Mic off"}
+              </button>
 
-            <span className="text-[10px] text-white/35 text-center">
-              Coding question? Use <FiCode size={9} className="inline -mt-0.5" /> to write &amp; add code
-            </span>
+              <button
+                type="button"
+                onClick={toggleCamera}
+                aria-label={cameraOn ? "Turn camera off" : "Turn camera on"}
+                aria-pressed={cameraOn}
+                title={cameraOn ? "Turn camera off" : "Turn camera on"}
+                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+                  cameraOn
+                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+                }`}
+              >
+                {cameraOn ? (
+                  <Video size={15} strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <VideoOff size={15} strokeWidth={1.6} aria-hidden="true" />
+                )}
+                Camera
+              </button>
 
-          </div>
-
-        </div>
-        {/* right */}
-
-        <div className='flex flex-col p-4 sm:p-6'>
-
-
-          <div className='flex items-start justify-between mb-4'>
-
-            <div> 
-              <h2 className='text-base sm:text-lg font-semibold text-white'>
-                AI Interview
-              </h2>
-              <div className='flex items-center gap-2 text-zinc-500 text-xs mt-0.5'>
-                <FiClock size={11}/>
-                <span>{question.difficulty}</span>
-
-              </div>
-            </div>
-
-            <div className='flex flex-col items-end gap-1.5 min-w-[110px]'>
-              <Timer timeLeft={timeLeft} totalTime={question.timer || 60}/>
-
+              <button
+                type="button"
+                onClick={() => setCodeOpen((was) => !was)}
+                aria-label={codeOpen ? "Back to your answer" : "Open code editor"}
+                aria-pressed={codeOpen}
+                title={codeOpen ? "Back to your answer" : "Open code editor"}
+                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+                  codeOpen
+                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+                }`}
+              >
+                <Code size={15} strokeWidth={1.6} aria-hidden="true" />
+                Code
+              </button>
             </div>
           </div>
+        </section>
 
+        {/* ── right: the question, and your answer ────────────────── */}
+        <section className='relative flex flex-col gap-[var(--space-4)] overflow-hidden p-[var(--space-4)] sm:p-[var(--space-8)]'>
+          <span
+            aria-hidden="true"
+            className='tnum pointer-events-none absolute right-[var(--space-6)] top-[-18px] hidden font-display text-[190px] font-normal leading-none text-[var(--color-accent)] opacity-10 sm:block'
+          >
+            {String(currentIndex + 1).padStart(2, "0")}
+          </span>
 
-          <motion.div 
-          initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          className='relative overflow-hidden rounded-xl bg-[#17181E] border border-white/8 p-4 sm:p-5 mb-4'>
-            <div className='absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none'/>
-            <div className='relative flex items-center gap-2.5 mb-3'>
-              <div className='w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center shrink-0'>
-                <FiMessageSquare size={14}/>
-              </div>
-              <p className='text-xs text-zinc-500'>Question {currentIndex + 1}</p>
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className='relative'
+          >
+            {/* The count is the progress, which is why the progress bar is gone. */}
+            <div className='mb-[var(--space-3)] flex items-center gap-[var(--space-3)]'>
+              <span className='whitespace-nowrap text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]'>
+                Question {currentIndex + 1} of {interviewData.totalQuestions}
+              </span>
+              <span className='h-px flex-1 bg-[rgba(243,242,242,0.16)]' aria-hidden="true" />
             </div>
-            <p className='relative text-white text-sm sm:text-base leading-7'>
-              {question.question}</p>
 
+            <h1
+              className='m-0 max-w-[760px] font-display text-[25px] font-normal leading-[1.18] tracking-[-0.015em] sm:text-[34px]'
+              style={{ textWrap: "pretty" }}
+            >
+              {question.question}
+            </h1>
           </motion.div>
 
-          <div className='mb-3'>
-            <div className='flex justify-between text-[10px] text-white/35 mb-1'>
-            <span>Progress</span>
-            <span>{currentIndex+1}/{interviewData.totalQuestions}</span>
-            </div>
-            <div className='w-full h-1 rounded-full bg-white/10 overflow-hidden'>
-            <div className='h-full bg-white rounded-full transition-all duration-500' style={{width: `${progress}%`}} /></div>
-          </div>
+          {codeOpen ? (
+            <CodeEditor onSubmitCode={handleSubmitCode} />
+          ) : (
+            <div className='relative flex min-h-0 max-w-[760px] flex-1 flex-col'>
+              <div className='mb-[var(--space-2)] flex flex-wrap items-baseline justify-between gap-[var(--space-2)]'>
+                <label htmlFor="answer" className='text-[11px] uppercase tracking-[0.08em] text-[var(--ink-text-60)]'>
+                  Your answer
+                </label>
+                <span className='inline-flex items-center gap-[6px] text-[11px] text-[var(--color-accent-300)]'>
+                  {showMicon && (
+                    <span className='h-[6px] w-[6px] rounded-full bg-[var(--color-accent-400)]' aria-hidden="true" />
+                  )}
+                  <span>
+                    {showMicon ? "Transcribing as you speak · " : ""}
+                    <span className='tnum'>{wordCount}</span>
+                    {wordCount === 1 ? " word" : " words"}
+                  </span>
+                </span>
+              </div>
 
-          <div className='flex-1 flex flex-col min-h-0'>
-            <label className='text-xs font-medium text-zinc-400 mb-1.5'>Your Answer</label>
-            <textarea
-            onChange={(e)=>setAnswer(e.target.value)}
-            value={answer}
-            rows={5}
-            onKeyDown={(e)=>{if(e.ctrlKey && e.key === "Enter") submit()}}
-            placeholder='Write your answer here… or speak if mic is on'
-             className='flex-1 w-full rounded-xl bg-[#17181E] border border-white/8 p-4 text-sm text-white outline-none resize-none focus:border-white/25 transition placeholder-white/20'/>
-          </div>
+              <textarea
+                id="answer"
+                onChange={(event) => setAnswer(event.target.value)}
+                value={answer}
+                onKeyDown={(event) => {
+                  if (event.ctrlKey && event.key === "Enter") submit()
+                }}
+                placeholder='Write your answer here… or speak if your mic is on'
+                className='min-h-[220px] w-full flex-1 resize-none rounded-[4px] border border-[rgba(243,242,242,0.18)] bg-[rgba(243,242,242,0.04)] px-[var(--space-5)] py-[var(--space-4)] text-[15px] leading-[1.75] text-[var(--ink-text-90)] caret-[var(--color-accent-300)] outline-none placeholder:text-[var(--ink-text-38)] focus:border-[var(--color-accent-500)]'
+                style={{ textAlign: "justify", hyphens: "auto" }}
+              />
+            </div>
+          )}
 
           {error && (
-            <p role="alert" className='mt-3 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-2.5 text-xs text-red-300'>
+            <p
+              role="alert"
+              className='relative m-0 max-w-[760px] rounded-[4px] border border-[var(--color-accent-500)] bg-[rgba(182,130,53,0.1)] px-[var(--space-4)] py-[var(--space-2)] text-[13px] text-[var(--color-accent-200)]'
+            >
               {error}
             </p>
           )}
 
           {notice && (
-            <p role="status" className='mt-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-zinc-300'>
+            <p
+              role="status"
+              className='relative m-0 max-w-[760px] rounded-[4px] border border-[rgba(243,242,242,0.18)] px-[var(--space-4)] py-[var(--space-2)] text-[13px] text-[var(--ink-text-72)]'
+            >
               {notice}
             </p>
           )}
 
-          <div className='mt-3 min-h-[0px]'>
-            <AnimatePresence>
-              {feedback && (
-                <motion.div 
+          <AnimatePresence>
+            {feedback && (
+              <motion.div
                 initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 ,y:6}}
-                className='rounded-xl border border-green-500/20 bg-green-500/5 p-4 max-h-40 overflow-y-auto'>
-                  <p className='text-xs uppercase tracking-widest text-green-400 mb-2'>AI Feedback</p>
-                  <p className='text-sm text-zinc-300 leading-6'>{feedback.feedback}</p>
-
-                </motion.div>)}
-            </AnimatePresence>
-          </div>
-
-
-          <div className='flex items-center justify-between mt-4 pt-3 border-t border-white/8'>
-          <span className='text-xs text-zinc-600 hidden sm:block'>
-            Press{" "}
-            <span className='mx-1 rounded bg-white/10 px-1.5 py-0.5 text-white text-[10px]'>
-             Ctrl+Enter
-            </span>to Submit
-          </span>
-
-          <motion.button 
-          whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={submit}
-              disabled={loading || !answer.trim()}
-              className='ml-auto h-10 min-w-[150px] justify-center px-5 rounded-xl bg-white text-black text-sm font-semibold flex items-center gap-2 disabled:opacity-40 transition'
-
-              
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.2 }}
+                className='relative max-h-40 max-w-[760px] overflow-y-auto border-l-2 border-[var(--color-accent-400)] pl-[var(--space-3)]'
               >
-                 {loading ? (
-                <>
-                  <div className="w-3.5 h-3.5 rounded-full border-2 border-black border-t-transparent animate-spin" />
-                  Submitting…
-                </>
-              ) : (
-                <>Submit Answer <FiArrowRight size={15} /></>
-              )}
+                <p className='m-0 mb-[var(--space-1)] text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]'>
+                  Feedback
+                </p>
+                <p className='m-0 text-[14px] leading-[1.7] text-[var(--ink-text-78)]'>{feedback.feedback}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          </motion.button>
-          
+          <div className='relative flex max-w-[760px] flex-wrap items-center justify-between gap-[var(--space-4)] border-t border-[rgba(243,242,242,0.16)] pt-[var(--space-3)]'>
+            <span className='hidden text-[12px] text-[var(--ink-text-55)] sm:block'>
+              Press{" "}
+              <span className='rounded-[2px] border border-[rgba(243,242,242,0.25)] px-[5px] py-[1px] text-[11px]'>
+                Ctrl
+              </span>
+              {" + "}
+              <span className='rounded-[2px] border border-[rgba(243,242,242,0.25)] px-[5px] py-[1px] text-[11px]'>
+                Enter
+              </span>
+              {" to submit"}
+            </span>
+
+            <div className='ml-auto flex items-center gap-[var(--space-3)]'>
+              <button
+                type="button"
+                onClick={skipQuestion}
+                disabled={loading}
+                className='min-h-[44px] cursor-pointer px-[var(--space-1)] font-display text-[13px] text-[var(--color-accent-300)] hover:text-[var(--color-accent-200)] disabled:opacity-45'
+              >
+                Skip question
+              </button>
+
+              <button
+                type="button"
+                onClick={submit}
+                disabled={loading || !answer.trim()}
+                className='flex min-h-[44px] cursor-pointer items-center gap-[6px] rounded-[4px] border border-[var(--color-accent-500)] px-[var(--space-4)] font-display text-[14px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)] disabled:opacity-45'
+              >
+                {loading ? "Submitting…" : "Submit answer"}
+                {!loading && <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
-
-
-        </div>
-
-
-      </motion.div>
-
-
-
+        </section>
+      </main>
     </div>
   )
 }

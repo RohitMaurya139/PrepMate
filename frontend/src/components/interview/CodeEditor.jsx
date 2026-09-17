@@ -1,8 +1,21 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from "motion/react"
-import { FiTerminal, FiX } from 'react-icons/fi'
 import Editor from '@monaco-editor/react'
-const LANG_OPTIONS = ["javascript", "python", "java", "cpp"];
+
+/**
+ * The code pane. It replaces the transcript in place — same box, same
+ * position — rather than opening over it.
+ *
+ * It used to be a fixed, full-bleed modal with a backdrop, a blur and an
+ * AnimatePresence scale-in, which hid the question the code was answering.
+ * The backdrop, the panel and the animation are all gone; the pane simply
+ * occupies the answer area while `codeOpen` is true.
+ */
+const LANG_OPTIONS = [
+  { id: "javascript", label: "JavaScript" },
+  { id: "python", label: "Python" },
+  { id: "java", label: "Java" },
+  { id: "cpp", label: "C++" },
+]
 
 const DEFAULT_CODE = {
   javascript: `// Write your solution here
@@ -26,96 +39,101 @@ int main() {
     // your code
     return 0;
 }`,
-};
-function CodeEditor({ onClose, onSubmitCode }) {
-   const [lang ,setLang] = useState("javascript")
-   const [code, setCode] = useState(DEFAULT_CODE["javascript"]);
+}
+
+function CodeEditor({ onSubmitCode }) {
+  const [lang, setLang] = useState("javascript")
+  const [code, setCode] = useState(DEFAULT_CODE["javascript"])
+
   return (
-    
-      <>
-      <AnimatePresence>
-        <motion.div
-          key="code-editor-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className='fixed inset-0 z-50 bg-black/50 backdrop-blur-sm' />
+    <div className='relative flex min-h-0 flex-1 flex-col'>
+      <div className='mb-[var(--space-2)] flex flex-wrap items-center justify-between gap-[var(--space-2)]'>
+        <span className='text-[11px] uppercase tracking-[0.08em] text-[var(--ink-text-60)]'>Your code</span>
 
-        <motion.div
-          key="code-editor-panel"
-          initial={{ opacity: 0, scale: 0.96, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 20 }}
-          transition={{ duration: 0.25 }}
-          className='fixed inset-x-3 top-4 bottom-4 sm:inset-x-6 sm:top-6 sm:bottom-6 md:inset-x-10 md:top-8 md:bottom-8 z-50 flex flex-col overflow-hidden rounded-2xl bg-[#0E1016] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.5)]'>
-
-            <div className='absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none'/>
-
-            <div className='relative flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/8'>
-            <div className='flex items-center gap-3'>
-              <FiTerminal className='text-white/50' size={15} />
-              <span className='text-sm font-semibold text-white'>Code Editor</span>
-
-            
-            </div>
-
-            <div className='flex items-center gap-1.5 mx-auto'>
-              {LANG_OPTIONS.map((l)=>(
-                <button key={l} onClick={()=>{
-                  setLang(l);
-                  setCode(DEFAULT_CODE[l])}}
-                 className={`text-xs px-2.5 py-1 rounded-lg capitalize transition-all ${
-                      lang === l
-                        ? "bg-white text-[#0A0A0A] font-semibold"
-                        : "text-white/40 hover:text-white/70 hover:bg-white/8"
-                    }`}>
-                      {l}
-
-                </button>
-              ))}
-
-            </div>
-
-            <button onClick={onClose} aria-label="Close code editor" title="Close" className='text-white/35 hover:text-white transition-colors'>
-            <FiX size={18}/>
+        <span
+          role="group"
+          aria-label="Language"
+          className='flex overflow-hidden rounded-[4px] border border-[rgba(243,242,242,0.2)]'
+        >
+          {LANG_OPTIONS.map(({ id, label }, index) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={lang === id}
+              onClick={() => {
+                setLang(id)
+                setCode(DEFAULT_CODE[id])
+              }}
+              className={`cursor-pointer px-[var(--space-2)] py-[3px] text-[11px] ${
+                index > 0 ? "border-l border-[rgba(243,242,242,0.2)]" : ""
+              } ${
+                lang === id
+                  ? "bg-[rgba(182,130,53,0.16)] text-[var(--color-accent-200)]"
+                  : "text-[var(--ink-text-60)] hover:bg-[rgba(243,242,242,0.06)]"
+              }`}
+            >
+              {label}
             </button>
-            </div>
+          ))}
+        </span>
+      </div>
 
-            <div className='relative flex-1 min-h-0'>
-              <Editor
-               height="100%"
-                language={lang}
-                value={code}
-                onChange={(v) => setCode(v || "")}
-                theme="vs-dark"
-                options={{
-                  fontSize: 13,
-                  minimap: { enabled: false },
-                  lineNumbers: "on",
-                  scrollBeyondLastLine: false,
-                  wordWrap: "on",
-                  padding: { top: 12 },
-                  fontFamily: "'Fira Code', 'Cascadia Code', monospace",
-                  fontLigatures: true,
-                  renderLineHighlight: "line",
-                  cursorBlinking: "smooth" }}/>
+      <div className='min-h-[220px] flex-1 overflow-hidden rounded-[4px] border border-[rgba(243,242,242,0.18)] bg-[rgba(0,0,0,0.28)]'>
+        <Editor
+          height="100%"
+          language={lang}
+          value={code}
+          onChange={(value) => setCode(value || "")}
+          theme="vs-dark"
+          options={{
+            fontSize: 12.5,
+            lineHeight: 1.85 * 12.5,
+            minimap: { enabled: false },
+            lineNumbers: "on",
+            lineNumbersMinChars: 3,
+            lineDecorationsWidth: 9,
+            scrollBeyondLastLine: false,
+            wordWrap: "on",
+            padding: { top: 14, bottom: 14 },
+            fontFamily: "ui-monospace, 'SFMono-Regular', Menlo, monospace",
+            renderLineHighlight: "none",
+            cursorBlinking: "smooth",
+          }}
+          onMount={(_editor, monaco) => {
+            // The pane already sits on ink, so Monaco must not paint its own
+            // ground over it — hence the fully transparent editor and gutter.
+            monaco.editor.defineTheme("fresherai-ink", {
+              base: "vs-dark",
+              inherit: true,
+              rules: [],
+              colors: {
+                "editor.background": "#00000000",
+                "editorGutter.background": "#00000000",
+                "editorLineNumber.foreground": "#f3f2f24d",
+                "editorLineNumber.activeForeground": "#facb8d",
+                "editorCursor.foreground": "#e1ad66",
+              },
+            })
+            monaco.editor.setTheme("fresherai-ink")
+          }}
+        />
+      </div>
 
-            </div>
+      <div className='mt-[var(--space-2)] flex flex-wrap items-center justify-between gap-[var(--space-3)]'>
+        <span className='text-[11px] text-[var(--ink-text-50)]'>
+          Your spoken answer is kept — the code is appended to it.
+        </span>
 
-            <div className='relative border-t border-white/8 px-4 py-3 flex justify-end'>
-            <button onClick={()=>onSubmitCode?.(code)} className='flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg bg-white text-[#0A0A0A] font-semibold hover:bg-white/90 transition-all'>Add To Answer</button>
-            </div>
-
-        </motion.div>
-
-
-
-
-</AnimatePresence>
-      </>
-
-
+        {/* The two ways out are this and the Code toggle, as the design has it. */}
+        <button
+          type="button"
+          onClick={() => onSubmitCode?.(code)}
+          className='cursor-pointer rounded-[4px] border border-[var(--color-accent-600)] px-[var(--space-3)] py-[var(--space-2)] font-display text-[12px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)]'
+        >
+          Add code to answer
+        </button>
+      </div>
+    </div>
   )
 }
 

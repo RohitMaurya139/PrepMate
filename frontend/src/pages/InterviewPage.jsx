@@ -44,21 +44,28 @@ function InterviewPage({ user }) {
     return () => { cancelled = true }
   }, [id, navigate])
 
+  // The room is the one screen that is entirely ink, so its own waiting and
+  // failure states sit on ink too rather than flashing a different ground.
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#07000F] flex items-center justify-center">
-        <div className="w-12 h-12 rounded-full border-4 border-white/20 border-t-white animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-ink)] px-[var(--space-4)]">
+        <p className="text-[13px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]">
+          Setting up the room…
+        </p>
       </div>
     )
   }
 
   if (error || !interview) {
     return (
-      <div className="min-h-screen bg-[#07000F] flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-sm text-white/70">{error || "This interview is unavailable."}</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-[var(--space-4)] bg-[var(--color-ink)] px-[var(--space-4)] text-center">
+        <p className="max-w-[44ch] text-[15px] leading-[1.7] text-[var(--ink-text-78)]">
+          {error || "This interview is unavailable."}
+        </p>
         <button
+          type="button"
           onClick={() => navigate("/dashboard")}
-          className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-black"
+          className="cursor-pointer rounded-[4px] border border-[var(--color-accent-500)] px-[var(--space-4)] py-[var(--space-2)] font-display text-[14px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)]"
         >
           Back to dashboard
         </button>
@@ -73,6 +80,10 @@ function InterviewPage({ user }) {
         currentQuestion: interview.currentQuestion,
         totalQuestions: interview.questions.length,
         question: interview.questions[interview.currentQuestion],
+        // The header names the interview: its type, the role, and the current
+        // question's difficulty as a chip.
+        role: interview.role,
+        type: interview.type,
       }}
       user={user}
     />

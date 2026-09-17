@@ -122,6 +122,46 @@ h6 {
   font-feature-settings: "tnum";
 }
 
+/*
+ * The interviewer's speaking indicator: three bars on a 0.9s loop. Three
+ * separate keyframe sets rather than one with delays, so the bars are never
+ * momentarily in step the way a phase-shifted single animation can be.
+ * Carries .motion-keep, so reduced motion leaves it running — it is the only
+ * signal that the interviewer is talking.
+ */
+@keyframes speakingBar1 {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes speakingBar2 {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+
+@keyframes speakingBar3 {
+  0%,
+  100% {
+    transform: scaleY(0.6);
+  }
+  40% {
+    transform: scaleY(1);
+  }
+  80% {
+    transform: scaleY(0.3);
+  }
+}
+
 :focus {
   outline: none;
 }
