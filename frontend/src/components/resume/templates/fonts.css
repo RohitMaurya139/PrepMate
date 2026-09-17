@@ -1,0 +1,21 @@
+/*
+ * Self-hosted resume fonts, bundled by Vite (SIL Open Font License; Tinos is
+ * Apache 2.0). Only the preview and browser printing use this file: the PDF
+ * service embeds the same families itself, so resume.css stays free of url().
+ */
+
+@import "@fontsource/tinos/400.css";
+@import "@fontsource/tinos/700.css";
+@import "@fontsource/tinos/400-italic.css";
+
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/700.css";
+@import "@fontsource/source-serif-4/400-italic.css";
+
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/inter/400-italic.css";
+
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/700.css";
+@import "@fontsource/source-sans-3/400-italic.css";

@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+.git
+.gitignore
+**/.env
+**/.env.*
+**/serviceAccountKey.json
+frontend
+dist
+**/dist
+*.log
+**/uploads
+.code-review-graph
+README.md

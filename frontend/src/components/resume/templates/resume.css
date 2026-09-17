@@ -1,0 +1,318 @@
+/*
+ * Resume sheet styles, shared by the live preview, browser printing and the
+ * server-side PDF, so all three lay the page out identically.
+ *
+ * Plain CSS scoped to .rt-sheet rather than Tailwind: the printed copy carries
+ * no app styles. Keep this file free of url(), @import and backslash escapes;
+ * the PDF service refuses CSS containing them. Fonts live in fonts.css.
+ *
+ * The sheet's variables (--rt-font, --rt-base, --rt-scale, --rt-margin,
+ * --rt-accent, --rt-page-width) are set inline by ResumeSheet.
+ */
+
+.rt-sheet,
+.rt-sheet * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rt-sheet {
+  --rt-size: calc(var(--rt-base) * var(--rt-scale));
+
+  width: var(--rt-page-width);
+  padding: var(--rt-margin);
+  /* Printing: every page gets the full margin, not just the first and last. */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--rt-font);
+  font-size: var(--rt-size);
+  font-kerning: normal;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rt-sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rt-sheet strong {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.rt-header {
+  margin-bottom: calc(var(--rt-size) * 0.35);
+}
+
+.rt-name {
+  color: #000000;
+  font-size: calc(var(--rt-size) * 2.1);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.rt-contact {
+  margin-top: calc(var(--rt-size) * 0.3);
+  color: #222222;
+  font-size: calc(var(--rt-size) * 0.93);
+}
+
+.rt-contact-row {
+  display: block;
+}
+
+.rt-contact-item {
+  margin-right: 0.1em;
+  white-space: nowrap;
+}
+
+.rt-contact-sep {
+  padding-left: 0.45em;
+  color: #6b7280;
+}
+
+.rt-placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+@media print {
+  .rt-placeholder {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------- sections */
+
+.rt-section {
+  margin-top: calc(var(--rt-size) * 0.8);
+}
+
+.rt-section-title {
+  margin-bottom: calc(var(--rt-size) * 0.35);
+  padding-bottom: calc(var(--rt-size) * 0.1);
+  border-bottom: 0.75pt solid #111111;
+  color: #000000;
+  font-size: calc(var(--rt-size) * 1.05);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  /* Never leave a heading alone at the bottom of a page. */
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.rt-summary {
+  white-space: pre-line;
+}
+
+.rt-plain {
+  white-space: pre-line;
+}
+
+.rt-skill-line + .rt-skill-line {
+  margin-top: calc(var(--rt-size) * 0.12);
+}
+
+.rt-skill-label {
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------- entries */
+
+.rt-entry {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rt-entry + .rt-entry {
+  margin-top: calc(var(--rt-size) * 0.5);
+}
+
+.rt-entry-head,
+.rt-entry-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.rt-entry-sub {
+  font-style: italic;
+}
+
+.rt-entry-left {
+  min-width: 0;
+}
+
+.rt-entry-right {
+  flex-shrink: 0;
+  font-style: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rt-entry-title {
+  font-weight: 700;
+}
+
+.rt-entry-tech {
+  font-style: italic;
+}
+
+.rt-bullets {
+  margin-top: calc(var(--rt-size) * 0.15);
+  padding-left: 1.2em;
+  list-style: disc outside;
+}
+
+.rt-bullets li {
+  margin-top: calc(var(--rt-size) * 0.06);
+  padding-left: 0.15em;
+}
+
+.rt-entry-org {
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------ Classic template */
+
+.rt-t-classic .rt-header {
+  text-align: center;
+}
+
+/* -------------------------------------------------- LaTeX style template */
+
+.rt-t-latex .rt-header {
+  text-align: center;
+}
+
+.rt-t-latex .rt-name {
+  font-size: calc(var(--rt-size) * 2.4);
+  font-variant-caps: small-caps;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.rt-t-latex .rt-contact a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.rt-t-latex .rt-section {
+  margin-top: calc(var(--rt-size) * 0.75);
+}
+
+.rt-t-latex .rt-section-title {
+  margin-bottom: calc(var(--rt-size) * 0.4);
+  padding-bottom: 0;
+  border-bottom-width: 0.6pt;
+  font-size: calc(var(--rt-size) * 1.25);
+  font-variant-caps: small-caps;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.rt-t-latex .rt-entry-sub,
+.rt-t-latex .rt-bullets {
+  font-size: calc(var(--rt-size) * 0.95);
+}
+
+.rt-t-latex .rt-entry-sub .rt-entry-right {
+  font-style: italic;
+}
+
+/* ------------------------------------------------------- Modern template */
+
+.rt-t-modern {
+  line-height: 1.35;
+}
+
+.rt-t-modern .rt-name {
+  color: var(--rt-accent);
+  font-size: calc(var(--rt-size) * 2.3);
+}
+
+.rt-t-modern .rt-contact,
+.rt-t-modern .rt-entry-sub,
+.rt-t-modern .rt-entry-right,
+.rt-t-modern .rt-entry-tech {
+  color: #4b5563;
+}
+
+.rt-t-modern .rt-contact-sep {
+  color: #d1d5db;
+}
+
+.rt-t-modern .rt-section-title {
+  border-bottom: 1pt solid var(--rt-accent);
+  color: var(--rt-accent);
+  font-size: var(--rt-size);
+}
+
+.rt-t-modern .rt-entry-sub,
+.rt-t-modern .rt-entry-tech {
+  font-style: normal;
+}
+
+.rt-t-modern .rt-bullets li::marker {
+  color: var(--rt-accent);
+}
+
+/* ------------------------------------------------------ Compact template */
+
+.rt-t-compact {
+  line-height: 1.25;
+}
+
+.rt-t-compact .rt-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5em;
+  margin-bottom: calc(var(--rt-size) * 0.2);
+}
+
+.rt-t-compact .rt-name {
+  flex-shrink: 0;
+  font-size: calc(var(--rt-size) * 2);
+}
+
+.rt-t-compact .rt-contact {
+  min-width: 0;
+  margin-top: 0;
+  text-align: right;
+}
+
+.rt-t-compact .rt-section {
+  margin-top: calc(var(--rt-size) * 0.6);
+}
+
+.rt-t-compact .rt-section-title {
+  margin-bottom: calc(var(--rt-size) * 0.25);
+  padding-bottom: 0;
+  font-size: var(--rt-size);
+}
+
+.rt-t-compact .rt-entry + .rt-entry {
+  margin-top: calc(var(--rt-size) * 0.35);
+}
+
+.rt-t-compact .rt-bullets {
+  margin-top: calc(var(--rt-size) * 0.05);
+}
+
+.rt-t-compact .rt-bullets li {
+  margin-top: 0;
+}

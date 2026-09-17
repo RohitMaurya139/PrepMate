@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Secrets - never commit these
+.env
+.env.*
+!.env.example
+**/serviceAccountKey.json
+**/*serviceAccount*.json
+secrets/
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+
+# Runtime artefacts
+backend/services/resume/uploads/
+uploads/
+*.log
+logs/
+
+# Tooling
+.code-review-graph/
+coverage/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db

@@ -1,0 +1,4 @@
+# Keep LF line endings in the repository and in every checkout, whatever the
+# machine's core.autocrlf says. Dockerfiles and shell scripts run on Linux, where
+# a CRLF after a "\" line continuation breaks the command.
+* text=auto eol=lf

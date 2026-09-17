@@ -1,0 +1,24 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "FresherAI backend: API gateway plus auth, resume, interview, roadmap and billing services.",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:redis": "node scripts/dev-redis.mjs",
+    "test": "node tests/e2e.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:smoke": "node tests/e2e.mjs --smoke",
+    "test:unit": "node --test \"shared/**/*.test.js\" \"scripts/*.test.mjs\" \"services/interview/prompts/*.test.js\" \"services/interview/lib/*.test.js\" \"services/roadmap/configs/*.test.js\" \"services/resume/analysis/*.test.js\" \"services/resume/lib/*.test.js\" \"services/resume/lib/pdf/*.test.js\" \"services/resume/middleware/*.test.js\" \"services/auth/lib/*.test.js\" \"gateway/utils/*.test.js\""
+  },
+  "dependencies": {
+    "ioredis": "^5.11.1"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2",
+    "mongoose": "^9.10.0"
+  }
+}
