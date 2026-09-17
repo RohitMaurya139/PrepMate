@@ -29,3 +29,6 @@ coverage/
 !.vscode/extensions.json
 .idea/
 Thumbs.db
+
+# Claude Code personal overrides (machine-local)
+.claude/settings.local.json
