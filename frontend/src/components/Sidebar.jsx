@@ -1,269 +1,356 @@
-import { AnimatePresence, motion } from "motion/react"
-import { GiArtificialHive, GiTwoCoins } from 'react-icons/gi'
-import { FiFileText, FiLogOut, FiMap, FiPlus, FiSidebar, FiStar, FiTarget } from 'react-icons/fi'
-import { useNavigate } from "react-router-dom"
-import { FaCirclePlus } from "react-icons/fa6";
+import { useEffect, useRef, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import {
+    BarChart3,
+    ChevronDown,
+    FileText,
+    Layers,
+    LogOut,
+    Mic,
+    PanelLeft,
+    Plus,
+    Star,
+    Target,
+    Wallet,
+} from "lucide-react"
 
-const NAV_ITEMS = [
+/**
+ * The application shell's navigation, in three forms driven by one nav model:
+ *
+ *   variant="full"  248px grouped ink sidebar — the dashboard only
+ *   variant="rail"   64px icon rail — every other authenticated screen
+ *   under 768px      a five-item bottom bar, not a drawer
+ *
+ * The balance appears in the account row and nowhere else; the standalone coin
+ * card is gone. The interview room and the landing page render no shell at all.
+ */
+
+/**
+ * Nav groups, in the order the design lists them.
+ *
+ * "Reports" has no static route of its own — a report lives at
+ * /interview/:id/report — so it points at the dashboard's history list, which
+ * is the actual index of reports.
+ */
+const NAV_GROUPS = [
     {
-        icon: <FiFileText size={15} />,
-        label: "Resume Builder",
-        path: "/resume",
+        label: "Prepare",
+        items: [
+            { label: "Resume builder", path: "/resume", Icon: FileText },
+            { label: "Resume scorer", path: "/scorer", Icon: Star },
+            { label: "JD match", path: "/jd-match", Icon: Target },
+        ],
     },
     {
-        icon: <FiStar size={15} />,
-        label: "Resume Scorer",
-        path: "/scorer",
+        label: "Practice",
+        items: [
+            { label: "Mock interviews", path: "/interview", Icon: Mic },
+            { label: "Reports", path: "/dashboard#interview-history", Icon: BarChart3, match: "/interview/" },
+        ],
     },
     {
-        icon: <FiTarget size={15} />,
-        label: "JD Match",
-        path: "/jd-match",
+        label: "Grow",
+        items: [{ label: "Learning roadmap", path: "/roadmap", Icon: Layers }],
     },
-    {
-        icon: <FiMap size={15} />,
-        label: "Roadmap Builder",
-        path: "/roadmap",
-    },
+]
 
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items)
 
-];
+/** The five the design puts in the phone bottom bar. The scorer is reached from the dashboard. */
+const BOTTOM_BAR = [
+    { label: "Home", path: "/dashboard", Icon: BarChart3 },
+    { label: "Resume", path: "/resume", Icon: FileText },
+    { label: "Practise", path: "/interview", Icon: Mic },
+    { label: "Match", path: "/jd-match", Icon: Target },
+    { label: "Learn", path: "/roadmap", Icon: Layers },
+]
 
-function Sidebar({
-    user,
-    onNewInterview,
-    onLogout,
-    sidebarOpen,
-    setSidebarOpen,
-    moblieOpen,
-    setMoblieOpen
-}) {
+const initialsOf = (name) =>
+    name
+        ? name
+              .split(" ")
+              .map((part) => part[0])
+              .join("")
+              .toUpperCase()
+              .slice(0, 2)
+        : "U"
+
+/** A path is current when it matches, or when the item declares a broader prefix. */
+const isCurrent = (pathname, item) => {
+    const base = item.path.split("#")[0]
+
+    if (item.match) return pathname.startsWith(item.match) || pathname === base
+    return pathname === base || pathname.startsWith(`${base}/`)
+}
+
+const LOGO_SQUARE =
+    "grid place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display leading-none text-[var(--color-accent-300)]"
+
+/**
+ * The account row: initials, name, balance, and a menu holding the two things
+ * that used to be separate controls — the coin card's link to billing and the
+ * sign-out button.
+ */
+function AccountMenu({ user, onLogout, compact = false }) {
+    const [open, setOpen] = useState(false)
+    const holder = useRef(null)
     const navigate = useNavigate()
-    const avatar = user?.name ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) : "U"
+    const coins = user?.interviewCoin ?? 0
 
+    useEffect(() => {
+        if (!open) return
 
-    const inner = (
-        <div className='flex flex-col h-full'>
-            <div className={`px-3 h-[52px] border-b border-black/8 shrink-0 flex items-center ${sidebarOpen ? "justify-between" : "justify-center"
-                }`}>
-                {sidebarOpen && (
-                    <div className='flex items-center gap-2.5'>
-                        <div className='w-7 h-7 rounded-lg bg-[#000000] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(0,0,0,0.25)]'><GiArtificialHive size={19} color='white' /></div>
-                        <motion.span
-                            initial={{ opacity: 0, x: -6 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.15 }}
-                            className='font-extrabold text-sm tracking-tight text-[#0A0A0A] whitespace-nowrap'>FresherAI</motion.span>
+        const dismiss = (event) => {
+            if (event.key === "Escape") return setOpen(false)
+            if (event.type === "pointerdown" && !holder.current?.contains(event.target)) setOpen(false)
+        }
 
-                    </div>
-                )}
-                <div className='flex items-center '>
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => setSidebarOpen(!sidebarOpen)}
-                        aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-                        title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-                        className='cursor-pointer hidden md:flex text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0'>
-                        <FiSidebar size={15} />
+        window.addEventListener("keydown", dismiss)
+        window.addEventListener("pointerdown", dismiss)
 
-                    </motion.button>
+        return () => {
+            window.removeEventListener("keydown", dismiss)
+            window.removeEventListener("pointerdown", dismiss)
+        }
+    }, [open])
 
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => setMoblieOpen(!moblieOpen)}
-                        aria-label="Close menu"
-                        title="Close menu"
-                        className='cursor-pointer md:hidden  text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0'>
-                        <FiSidebar size={15} />
-
-                    </motion.button>
-                </div>
-
-            </div>
-
-
-            <div className='px-2.5 pt-3 pb-1.5 shrink-0'>
-                <motion.button
-                    onClick={onNewInterview}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className={`w-full flex items-center gap-2 bg-[#000000] text-white font-semibold rounded-lg py-2 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.25)] cursor-pointer hover:bg-[#1a1a1a] ${sidebarOpen ? "px-2.5 " : "justify-center px-0"
-                        }`}>
-                    <FiPlus size={14} className='shrink-0' />
-                    <AnimatePresence>
-                        {sidebarOpen &&
-                            <motion.span
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.13 }}
-                                className='text-xs whitespace-nowrap'>
-                                Create Interview
-                            </motion.span>}
-                    </AnimatePresence>
-                </motion.button>
-            </div>
-            <AnimatePresence>
-                {sidebarOpen &&
-                    <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.13 }}
-                        className='px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-black/30'>
-                        Agents
-
-                    </motion.p>}
-            </AnimatePresence>
-
-            <nav className='flex flex-col gap-0.5 px-2.5 flex-1'>
-                {NAV_ITEMS.map((nav) => (
-                    <motion.button key={nav.path}
-                        type="button"
-                        // The label is hidden when the sidebar is collapsed,
-                        // which left an icon-only button with no name.
-                        aria-label={nav.label}
-                        title={nav.label}
-                        onClick={() => {
-                            navigate(nav.path);
-                            setMoblieOpen(false)
-                        }}
-                        whileHover={{ x: sidebarOpen ? 3 : 0 }}
-                        transition={{ duration: 0.13 }}
-                        className={`flex items-center gap-2.5 rounded-lg py-2 transition-all text-xs font-medium text-black/45 hover:text-[#0A0A0A] hover:bg-black/5 cursor-pointer ${sidebarOpen ? "px-2.5 " : "justify-center px-0"
-                            }`}>
-                        <span className='shrink-0'>{nav.icon}</span>
-
-                        {sidebarOpen &&
-                            <span className='whitespace-nowrap'>{nav.label}
-                            </span>}
-
-
-
-                    </motion.button>
-                ))}
-
-            </nav>
-
-            {/* coins */}
-
-            <div className='border-t border-black/8 p-2.5 shrink-0'>
-                <AnimatePresence>
-                    {sidebarOpen &&
-                        <motion.button
-                            type="button"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.13 }}
-                            onClick={() => navigate("/billing")}
-                            aria-label={`Interview coins: ${user?.interviewCoin ?? 0}. Buy more coins`}
-                            className='group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-white/10 bg-[#000000]/90 backdrop-blur-2xl px-2.5 py-1.5 mb-2.5 text-left transition-all hover:border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.2)]'>
-                            <span className='flex items-center gap-1.5'>
-                                <GiTwoCoins size={15} className='text-yellow-500 shrink-0' aria-hidden="true" />
-
-                                <span className='flex flex-col'>
-                                    <span className='text-[9px] uppercase tracking-wider text-white/40 font-medium'>Interview Coins</span>
-                                    <span className='text-xs font-bold text-white'>{user?.interviewCoin}</span>
-                                </span>
-                            </span>
-
-                            <span className='flex items-center justify-center'>
-                                <FaCirclePlus size={16} className='text-white/70 transition-transform duration-200 group-hover:scale-110' aria-hidden="true" />
-                            </span>
-                        </motion.button>}
-                </AnimatePresence>
-
-                <div className={`flex items-center gap-2 ${sidebarOpen ? "" : "justify-center"}`}>
-                    <div className='w-7 h-7 rounded-full bg-[#000000] flex items-center justify-center shrink-0'>
-                        <span className='text-white font-bold text-[10px]'>
-                            {avatar}
-
-                        </span>
-                    </div>
-
-                    <AnimatePresence>
-                        {sidebarOpen && (
-
-                            <motion.div initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="flex-1 min-w-0">
-                                <p className="text-[#0A0A0A] text-[11px] font-semibold truncate">
-                                    {user?.name ?? "User"}
-                                </p>
-                                <p className="text-black/35 text-[9px] truncate">
-                                    {user?.email ?? "user@email.com"}
-                                </p>
-                            </motion.div>
-
-
-
-
-                        )}
-                    </AnimatePresence>
-
-                    <AnimatePresence>
-                        {sidebarOpen && (
-
-                            <motion.button
-                                onClick={onLogout}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                whileHover={{ scale: 1.15 }}
-                                aria-label="Sign out"
-                                title="Sign out"
-                                className='text-black/30 hover:text-[#0A0A0A] transition-colors ml-auto'>
-                                <FiLogOut size={13} />
-                            </motion.button>
-                        )}
-                    </AnimatePresence>
-                </div>
-            </div>
-
-
-
+    const menu = open && (
+        <div
+            role="menu"
+            className="absolute bottom-full left-0 z-50 mb-[var(--space-2)] w-[184px] overflow-hidden rounded-[4px] border border-[var(--ink-rule-strong)] bg-[var(--color-ink)]"
+        >
+            <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                    setOpen(false)
+                    navigate("/billing")
+                }}
+                className="flex w-full items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] text-left text-[13px] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+            >
+                <Wallet size={15} aria-hidden="true" />
+                Coins and billing
+            </button>
+            <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                    setOpen(false)
+                    onLogout?.()
+                }}
+                className="flex w-full items-center gap-[var(--space-2)] border-t border-[var(--ink-rule)] px-[var(--space-3)] py-[var(--space-2)] text-left text-[13px] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+            >
+                <LogOut size={15} aria-hidden="true" />
+                Sign out
+            </button>
         </div>
     )
+
+    if (compact) {
+        return (
+            <div ref={holder} className="relative">
+                <button
+                    type="button"
+                    onClick={() => setOpen((was) => !was)}
+                    aria-haspopup="menu"
+                    aria-expanded={open}
+                    aria-label={`Account · ${coins} coins`}
+                    title={`Account · ${coins} coins`}
+                    className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-[var(--ink-rule-strong)] bg-transparent font-display text-[12px] text-[var(--ink-text)]"
+                >
+                    {initialsOf(user?.name)}
+                </button>
+                {menu}
+            </div>
+        )
+    }
+
+    return (
+        <div ref={holder} className="relative">
+            <button
+                type="button"
+                onClick={() => setOpen((was) => !was)}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-label={`Account: ${user?.name ?? "User"}, ${coins} coins`}
+                className="flex w-full cursor-pointer items-center gap-[var(--space-2)] rounded-[4px] p-[var(--space-1)] text-left hover:bg-[rgba(243,242,242,0.07)]"
+            >
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-[var(--ink-rule-strong)] font-display text-[12px]">
+                    {initialsOf(user?.name)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[12px] text-[var(--ink-text)]">{user?.name ?? "User"}</span>
+                    <span className="tnum text-[11px] text-[var(--color-accent-300)]">{coins} coins</span>
+                </span>
+                <ChevronDown size={14} className="shrink-0 text-[var(--ink-text-45)]" aria-hidden="true" />
+            </button>
+            {menu}
+        </div>
+    )
+}
+
+/** The phone bar. Five items, always visible under 768px, with 44px hit targets. */
+function BottomBar({ pathname }) {
+    return (
+        <nav
+            aria-label="Main"
+            className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 bg-[var(--color-ink)] py-[var(--space-2)] md:hidden"
+        >
+            {BOTTOM_BAR.map(({ label, path, Icon }) => {
+                const current = isCurrent(pathname, { path })
+
+                return (
+                    <Link
+                        key={path}
+                        to={path}
+                        aria-label={label}
+                        aria-current={current ? "page" : undefined}
+                        className={`grid min-h-[44px] place-items-center gap-[3px] ${
+                            current ? "text-[var(--color-accent-300)]" : "text-[var(--ink-text-55)]"
+                        }`}
+                    >
+                        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                        <span className="text-[9px] tracking-[0.04em]">{label}</span>
+                    </Link>
+                )
+            })}
+        </nav>
+    )
+}
+
+function Sidebar({ user, onNewInterview, onLogout, variant = "rail", sidebarOpen = true, setSidebarOpen }) {
+    const { pathname } = useLocation()
+
+    // The collapsed full sidebar *is* the rail, so there is one 64px form.
+    const rail = variant === "rail" || !sidebarOpen
+
+    if (rail) {
+        return (
+            <>
+                <aside
+                    className="sticky top-0 hidden h-screen flex-col items-center gap-[var(--space-4)] bg-[var(--color-ink)] py-[var(--space-4)] md:flex"
+                    style={{ color: "var(--ink-text)" }}
+                >
+                    {setSidebarOpen && variant === "full" ? (
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen(true)}
+                            aria-label="Expand sidebar"
+                            title="Expand sidebar"
+                            className={`${LOGO_SQUARE} h-7 w-7 cursor-pointer text-[16px]`}
+                        >
+                            F
+                        </button>
+                    ) : (
+                        <Link to="/dashboard" aria-label="FresherAI" className={`${LOGO_SQUARE} h-7 w-7 text-[16px]`}>
+                            F
+                        </Link>
+                    )}
+
+                    <span className="h-px w-6 bg-[rgba(243,242,242,0.16)]" aria-hidden="true" />
+
+                    {NAV_ITEMS.map((item) => {
+                        const current = isCurrent(pathname, item)
+
+                        return (
+                            <Link
+                                key={item.path}
+                                to={item.path}
+                                aria-label={item.label}
+                                title={item.label}
+                                aria-current={current ? "page" : undefined}
+                                className={`grid h-[34px] w-[34px] place-items-center rounded-[4px] ${
+                                    current
+                                        ? "border border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+                                        : "text-[var(--ink-text-60)] hover:bg-[rgba(243,242,242,0.07)]"
+                                }`}
+                            >
+                                <item.Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                            </Link>
+                        )
+                    })}
+
+                    <span className="flex-1" aria-hidden="true" />
+
+                    <AccountMenu user={user} onLogout={onLogout} compact />
+                </aside>
+
+                <BottomBar pathname={pathname} />
+            </>
+        )
+    }
+
     return (
         <>
-            <motion.aside
-                animate={{ width: sidebarOpen ? 260 : 72 }}
-                transition={{ duration: 0.25, ease: "easeInOut" }}
+            <aside
+                className="sticky top-0 hidden h-screen w-[248px] flex-col bg-[var(--color-ink)] md:flex"
+                style={{ color: "var(--ink-text)" }}
+            >
+                <div className="flex shrink-0 items-center gap-[var(--space-2)] border-b border-[rgba(243,242,242,0.12)] p-[var(--space-4)]">
+                    <span className={`${LOGO_SQUARE} h-[26px] w-[26px] text-[15px]`} aria-hidden="true">
+                        F
+                    </span>
+                    <span className="flex-1 font-display text-[16px] font-semibold tracking-[-0.01em]">FresherAI</span>
+                    <button
+                        type="button"
+                        onClick={() => setSidebarOpen?.(false)}
+                        aria-label="Collapse sidebar"
+                        title="Collapse sidebar"
+                        className="cursor-pointer text-[var(--ink-text-45)] hover:text-[var(--ink-text)]"
+                    >
+                        <PanelLeft size={15} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                </div>
 
-                className='hidden md:flex fixed top-0 left-0 h-screen bg-white border-r border-black/8 flex-col z-40 overflow-hidden'>
-                {inner}
-            </motion.aside>
+                <div className="shrink-0 px-[var(--space-3)] pt-[var(--space-4)]">
+                    <button
+                        type="button"
+                        onClick={onNewInterview}
+                        className="flex w-full cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border border-[var(--color-accent-600)] bg-[var(--ink-accent-tint-soft)] px-[var(--space-3)] py-[var(--space-2)] font-display text-[13px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)]"
+                    >
+                        <Plus size={14} strokeWidth={1.6} aria-hidden="true" />
+                        Start an interview
+                    </button>
+                </div>
 
-            <AnimatePresence>
-                {moblieOpen && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setMoblieOpen(false)}
-                        className='fixed inset-0 bg-black/30 z-40 md:hidden backdrop-blur-sm' />
-                )}
-            </AnimatePresence>
+                <nav
+                    aria-label="Main"
+                    className="flex flex-1 flex-col gap-[var(--space-5)] overflow-auto px-[var(--space-3)] py-[var(--space-5)]"
+                >
+                    {NAV_GROUPS.map((group) => (
+                        <div key={group.label} className="flex flex-col gap-[2px]">
+                            <p className="mb-[6px] pl-[var(--space-2)] text-[10px] uppercase tracking-[0.12em] text-[var(--ink-text-38)]">
+                                {group.label}
+                            </p>
+                            {group.items.map((item) => {
+                                const current = isCurrent(pathname, item)
 
+                                return (
+                                    <Link
+                                        key={item.path}
+                                        to={item.path}
+                                        aria-current={current ? "page" : undefined}
+                                        className={`flex items-center gap-[11px] rounded-[4px] px-[var(--space-2)] py-[7px] text-[13px] ${
+                                            current
+                                                ? "border border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+                                                : "text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+                                        }`}
+                                    >
+                                        <item.Icon size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{item.label}</span>
+                                    </Link>
+                                )
+                            })}
+                        </div>
+                    ))}
+                </nav>
 
-            <AnimatePresence>
-                {moblieOpen && (
-                    <motion.aside
-                        initial={{ x: -280 }}
-                        animate={{ x: 0 }}
-                        exit={{ x: -280 }}
-                        transition={{ duration: 0.25, ease: "easeInOut" }}
-                        className='fixed top-0 left-0 h-screen w-[280px] max-w-[85vw] bg-white border-r border-black/8 flex flex-col z-50 md:hidden overflow-hidden'>
-                        {inner}
-                    </motion.aside>
-                )}
-            </AnimatePresence>
+                <div className="shrink-0 border-t border-[rgba(243,242,242,0.12)] p-[var(--space-3)]">
+                    <AccountMenu user={user} onLogout={onLogout} />
+                </div>
+            </aside>
 
-
+            <BottomBar pathname={pathname} />
         </>
     )
 }

@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
-import { FiSidebar } from 'react-icons/fi'
-import Sidebar from '../components/Sidebar'
+import AppShell from '../components/AppShell'
 import Statbox from '../components/Statbox'
 import InterviewGraph from '../components/InterviewGraph'
 import InterviewHistory from '../components/dashboard/InterviewHistory'
 import ScoreTrend from '../components/dashboard/ScoreTrend'
 import { getAllInterviews } from '../apis/interview.api'
-import { logout } from '../apis/user.api'
 import { errorMessage } from '../utils/axios'
 
 const EMPTY_OVERVIEW = {
@@ -31,8 +29,6 @@ function SectionHeading({ eyebrow, title, id }) {
 }
 
 function Dashboard({ user, setUser, onSignOut }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [moblieOpen, setMoblieOpen] = useState(false)
   const [overview, setOverview] = useState(EMPTY_OVERVIEW)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState("")
@@ -69,47 +65,19 @@ function Dashboard({ user, setUser, onSignOut }) {
     return () => { cancelled = true }
   }, [])
 
-  const handleLogout = async () => {
-    try {
-      await logout()
-    } catch (logoutError) {
-      // Even if the call fails, clear local state: the user asked to leave.
-      console.error(logoutError)
-    } finally {
-      onSignOut ? onSignOut() : setUser(null)
-      navigate("/")
-    }
-  }
-
   const { stats, trend } = overview
 
   return (
-    <div className='bg-white min-h-screen text-[#0A0A0A] font-sans flex'>
-      <Sidebar
-        user={user}
-        onNewInterview={() => navigate("/interview")}
-        onLogout={handleLogout}
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-        moblieOpen={moblieOpen}
-        setMoblieOpen={setMoblieOpen}
-      />
-
-      <motion.main className={`flex-1 min-w-0 min-h-screen px-3 sm:px-4 md:px-6 py-4 md:py-6 transition-all duration-300 ${sidebarOpen ? "md:ml-[260px]" : "md:ml-[72px]"
-        }`}>
+    <AppShell
+      user={user}
+      variant="full"
+      onSignOut={() => (onSignOut ? onSignOut() : setUser(null))}
+      mainClassName="px-3 sm:px-4 md:px-6 py-4 md:py-6"
+    >
+      <div>
 
         <div className='flex items-center justify-between mb-5 md:mb-6'>
           <div className='flex items-center gap-2.5'>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setMoblieOpen(true)}
-              aria-label="Open menu"
-              title="Open menu"
-              className='md:hidden text-black/40 hover:text-[#0A0A0A] transition-colors'>
-              <FiSidebar size={17} />
-            </motion.button>
-
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -163,8 +131,8 @@ function Dashboard({ user, setUser, onSignOut }) {
           <p className='text-xs text-black/40'>Loading your interviews…</p>
         )}
 
-      </motion.main>
-    </div>
+      </div>
+    </AppShell>
   )
 }
 
