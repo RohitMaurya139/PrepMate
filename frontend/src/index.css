@@ -1,27 +1,167 @@
 @import "tailwindcss";
 
-*{
-    scroll-behavior: smooth;
-}
-body{
-    background-color: #fbfafc;
-  color: white;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+/* ─────────────────────────────────────────────────────────────
+   Design tokens — from design/design_handoff_fresherai_redesign/tokens.css
+   Every colour in the app comes from here. There are no others: no violet,
+   emerald, amber, red, sky or yellow. Severity and status are carried by ramp
+   step plus a word, never by hue.
+   ───────────────────────────────────────────────────────────── */
+
+/*
+ * `static` so every token is emitted whether or not a utility uses it.
+ * Tailwind v4 prunes unused @theme variables by default, which would break the
+ * many places this design needs a token inside an arbitrary value —
+ * border-[var(--color-accent-600)] would resolve to nothing.
+ */
+@theme static {
+  --color-paper: #f3f2f2;
+  --color-surface: #eae9e9;
+  --color-ink: #1a1918;
+  --color-text: #201f1d;
+
+  --color-accent: #b68235;
+  --color-accent-100: #fff3e4;
+  --color-accent-200: #ffe3bf;
+  --color-accent-300: #facb8d;
+  --color-accent-400: #e1ad66;
+  --color-accent-500: #c28d41;
+  --color-accent-600: #a06f24;
+  /* Accent text on paper. #b68235 is only 3:1, so body-size accent text uses this. */
+  --color-accent-700: #7d5411;
+  --color-accent-800: #5a3b0a;
+  --color-accent-900: #3a270d;
+
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-200: #eae7e7;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+  --color-neutral-900: #2d2b2b;
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 7px;
+
+  --shadow-sm: 0 1px 2px rgb(45 43 43 / 0.14);
+  --shadow-md: 0 3px 10px rgb(45 43 43 / 0.16);
+  --shadow-lg: 0 12px 32px rgb(45 43 43 / 0.22);
 }
 
-::-webkit-scrollbar{
-    width: 6px;
-}
-::-webkit-scrollbar-track{
-    background-color: #0a0010;
-}
-::-webkit-scrollbar-thumb{
-    background-color: white;
-    border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover{
-    background-color: #ccc;
+/*
+ * What @theme cannot carry: the spacing scale is non-integer (density 1.15x),
+ * the divider is a color-mix(), and the paper-on-ink alphas are not colours
+ * Tailwind should generate utilities for. Use these as arbitrary values:
+ * p-[var(--space-4)], border-[var(--color-divider)], text-[var(--ink-text-72)].
+ */
+:root {
+  /* Alias for the ground, so raw CSS and the @theme utilities agree. */
+  --color-bg: var(--color-paper);
+  --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
 
+  --space-1: 4.6px;
+  --space-2: 9.2px;
+  --space-3: 13.8px;
+  --space-4: 18.4px;
+  --space-5: 22px;
+  --space-6: 27.6px;
+  --space-8: 36.8px;
+  --space-10: 46px;
+  --space-12: 64px;
+
+  /* Text and rules inside a #1a1918 surface. */
+  --ink-text: #f3f2f2;
+  --ink-text-90: rgba(243, 242, 242, 0.9);
+  --ink-text-85: rgba(243, 242, 242, 0.85);
+  --ink-text-78: rgba(243, 242, 242, 0.78);
+  --ink-text-72: rgba(243, 242, 242, 0.72);
+  --ink-text-60: rgba(243, 242, 242, 0.6);
+  --ink-text-55: rgba(243, 242, 242, 0.55);
+  --ink-text-50: rgba(243, 242, 242, 0.5);
+  --ink-text-45: rgba(243, 242, 242, 0.45);
+  --ink-text-38: rgba(243, 242, 242, 0.38);
+  --ink-rule: rgba(243, 242, 242, 0.14);
+  --ink-rule-strong: rgba(243, 242, 242, 0.25);
+  --ink-accent-tint: rgba(182, 130, 53, 0.14);
+  --ink-accent-tint-soft: rgba(182, 130, 53, 0.12);
 }
 
+/*
+ * The ground. This used to be `color: white` on a #fbfafc background, which
+ * every screen then had to override locally; paper text is the default now and
+ * #f3f2f2 appears only inside ink surfaces.
+ */
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+}
 
+/* Display and interface headings. 600 is the ceiling — bold is never used. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* Every figure and every number in a column gets tabular digits; prose does not. */
+.tnum {
+  font-feature-settings: "tnum";
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+ * Motion is fast and small: 150-250ms, ease-out, opacity and transform only.
+ *
+ * Under reduced motion transitions go, but the speaking bars and the transcript
+ * caret stay: they are not decoration, they are the only indication that the
+ * interviewer is talking and that the transcript is live. Anything that must
+ * keep moving carries .motion-keep.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  *:not(.motion-keep):not(.motion-keep *),
+  *:not(.motion-keep):not(.motion-keep *)::before,
+  *:not(.motion-keep):not(.motion-keep *)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,133 @@
+/* FresherAI redesign — design tokens
+ * Drop this into frontend/src and import it from index.css BEFORE the Tailwind import,
+ * or paste the @theme block below into index.css if you are on Tailwind v4.
+ *
+ * Every value here is used by the design. Do not add colours outside this file.
+ */
+
+:root {
+  /* ——— Ground and ink ——— */
+  --color-bg: #f3f2f2;            /* paper: every working screen's background */
+  --color-surface: #eae9e9;       /* tinted panels, skeleton blocks, mats */
+  --color-text: #201f1d;          /* body ink */
+  --color-ink: #1a1918;           /* the chamber: sidebar, rail, emphasis bands, interview room */
+  --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
+
+  /* ——— Accent (gold). Used as stroke, never as a large fill ——— */
+  --color-accent: #b68235;
+  --color-accent-100: #fff3e4;
+  --color-accent-200: #ffe3bf;    /* text/icons on the ink ground */
+  --color-accent-300: #facb8d;    /* labels on the ink ground */
+  --color-accent-400: #e1ad66;
+  --color-accent-500: #c28d41;
+  --color-accent-600: #a06f24;
+  --color-accent-700: #7d5411;    /* accent text on paper — meets contrast at body size */
+  --color-accent-800: #5a3b0a;
+  --color-accent-900: #3a270d;
+
+  /* ——— Neutral ramp ——— */
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-200: #eae7e7;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+  --color-neutral-900: #2d2b2b;
+
+  /* ——— Type ——— */
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+
+  /* ——— Spacing scale (density 1.15x). Use these, not arbitrary px ——— */
+  --space-1: 4.6px;
+  --space-2: 9.2px;
+  --space-3: 13.8px;
+  --space-4: 18.4px;
+  --space-5: 22px;
+  --space-6: 27.6px;
+  --space-8: 36.8px;
+  --space-10: 46px;
+  --space-12: 64px;
+
+  /* ——— Radius ——— */
+  --radius-sm: 2px;   /* chips, video frames, inline marks */
+  --radius-md: 4px;   /* buttons, inputs, cards, panels */
+  --radius-lg: 7px;   /* phone frames */
+
+  /* ——— Elevation. A whisper — never a heavy drop shadow ——— */
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+
+  /* ——— Paper-on-ink values (text and rules inside a #1a1918 surface) ——— */
+  --ink-text: #f3f2f2;
+  --ink-text-85: rgba(243, 242, 242, 0.85);
+  --ink-text-72: rgba(243, 242, 242, 0.72);
+  --ink-text-60: rgba(243, 242, 242, 0.60);
+  --ink-text-50: rgba(243, 242, 242, 0.50);
+  --ink-rule: rgba(243, 242, 242, 0.14);
+  --ink-rule-strong: rgba(243, 242, 242, 0.25);
+  --ink-accent-tint: rgba(182, 130, 53, 0.14);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Tailwind v4 — paste into frontend/src/index.css after
+   @import "tailwindcss";  then use bg-paper, text-accent-700, etc.
+   ─────────────────────────────────────────────────────────────
+
+@theme {
+  --color-paper: #f3f2f2;
+  --color-surface: #eae9e9;
+  --color-ink: #1a1918;
+  --color-text: #201f1d;
+
+  --color-accent: #b68235;
+  --color-accent-100: #fff3e4;
+  --color-accent-200: #ffe3bf;
+  --color-accent-300: #facb8d;
+  --color-accent-400: #e1ad66;
+  --color-accent-500: #c28d41;
+  --color-accent-600: #a06f24;
+  --color-accent-700: #7d5411;
+  --color-accent-800: #5a3b0a;
+  --color-accent-900: #3a270d;
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 7px;
+
+  --shadow-sm: 0 1px 2px rgb(45 43 43 / 0.14);
+  --shadow-md: 0 3px 10px rgb(45 43 43 / 0.16);
+  --shadow-lg: 0 12px 32px rgb(45 43 43 / 0.22);
+}
+
+   The spacing scale is non-integer, so keep it as CSS variables and use
+   arbitrary values where you need it: p-[var(--space-4)], gap-[var(--space-2)].
+   ───────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────
+   Type scale as used in the design. Sizes are px; weights are
+   400 for display and 600 for interface headings — never 700+.
+   ─────────────────────────────────────────────────────────────
+
+   role              size      weight  line-height  letter-spacing  notes
+   ----------------  --------  ------  -----------  --------------  ---------------------------
+   hero (landing)    52–58     400     1.05         -0.025em        Space Grotesk
+   page title        34–38     400     1.10         -0.02em         one per screen
+   section head      22–26     600     1.20         normal          followed by a hairline rule
+   card / entry      17–21     600     1.30         normal
+   body              15–16     400     1.75         normal           IBM Plex Sans
+   body small        13–14     400     1.70         normal
+   meta              12        400     1.55         normal
+   label (caps)      10–11     400     1.40         0.08–0.12em      text-transform: uppercase
+   figure            20–96     400     0.90         -0.01em          font-feature-settings:"tnum"
+   ghost numeral     130–240   400     1.00         normal           accent at 0.09–0.10 opacity
+
+   Every number that stands as a figure or sits in a column gets
+   font-feature-settings: "tnum". Running prose does not.
+   ───────────────────────────────────────────────────────────── */

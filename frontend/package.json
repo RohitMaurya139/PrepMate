@@ -25,6 +25,7 @@
     "axios": "^1.18.1",
     "docx": "^9.7.1",
     "firebase": "^12.16.0",
+    "lucide-react": "^1.47.0",
     "motion": "^12.42.2",
     "react": "^19.2.7",
     "react-circular-progressbar": "^2.2.0",

@@ -32,3 +32,7 @@ Thumbs.db
 
 # Claude Code personal overrides (machine-local)
 .claude/settings.local.json
+
+# Design handoff: keep the spec and tokens, not the 1.7MB prototype bundle
+design/*.zip
+design/design_handoff_fresherai_redesign/designs/
