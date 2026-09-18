@@ -1,114 +1,111 @@
 import { useState } from 'react'
-import { motion } from "motion/react"
 import { useNavigate } from 'react-router-dom'
-import { FiArrowRight, FiCheckCircle, FiClock, FiPlus } from 'react-icons/fi'
+
+import SectionHeading from '../SectionHeading'
+import { numberWord, shortDate } from './dashboardSummary'
 
 const VISIBLE_ROWS = 6
 
-const formatDate = (value) =>
-    new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
-
-const Chip = ({ children, className = "" }) => (
-    <span className={`rounded bg-white/10 px-1.5 py-0.5 ${className}`}>{children}</span>
-)
+const capitalise = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : "")
 
 /**
- * Past interviews, newest first. The list endpoint always returned them, but
- * the dashboard never showed them -- a finished report or a half-done
- * interview was unreachable once you navigated away.
+ * Past interviews, newest first, as one ruled list.
+ *
+ * Status is a word in a ramp step, never a hue: "Completed" in accent-700,
+ * "Unfinished · 4 of 6" in half-strength ink. The emerald and amber it used to
+ * carry are gone. The section carries the id the sidebar's "Reports" link
+ * scrolls to, because this list is the index of every report.
  */
-function InterviewHistory({ interviews = [], onCreate }) {
+function InterviewHistory({ interviews = [] }) {
     const navigate = useNavigate()
     const [showAll, setShowAll] = useState(false)
 
-    if (!interviews.length) {
-        return (
-            <div className='rounded-xl border border-dashed border-black/15 bg-[#F8F9FA] px-4 py-8 text-center'>
-                <p className='text-sm font-semibold text-[#0A0A0A]'>No interviews yet</p>
-                <p className='mt-1 text-xs text-black/45'>Your interviews and their reports will be listed here.</p>
-                <button
-                    type="button"
-                    onClick={onCreate}
-                    className='mt-4 inline-flex items-center gap-1.5 rounded-lg bg-black px-3 py-2 text-xs font-semibold text-white hover:bg-[#1a1a1a]'>
-                    <FiPlus aria-hidden="true" /> Create Interview
-                </button>
-            </div>
-        )
-    }
-
     const rows = showAll ? interviews : interviews.slice(0, VISIBLE_ROWS)
+    const hidden = interviews.length > VISIBLE_ROWS
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className='overflow-hidden rounded-xl border border-white/10 bg-[#000000]/90 shadow-[0_8px_32px_rgba(0,0,0,0.18)]'>
-            <ul className='divide-y divide-white/[0.08]'>
+        <section id="interview-history" aria-labelledby="interview-history-heading" className='mt-[var(--space-8)] scroll-mt-[var(--space-6)]'>
+            <SectionHeading
+                id="interview-history-heading"
+                title="Interview history"
+                aside={
+                    hidden && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAll((was) => !was)}
+                            aria-expanded={showAll}
+                            className='cursor-pointer text-[12px] text-[var(--color-accent-700)] hover:underline'
+                        >
+                            {showAll ? "Show fewer" : `See all ${numberWord(interviews.length)}`}
+                        </button>
+                    )
+                }
+            />
+
+            <ul className='m-0 list-none overflow-hidden rounded-[4px] border border-[var(--color-divider)] p-0'>
                 {rows.map((interview) => {
                     const completed = interview.status === "completed"
                     const total = interview.questions?.length ?? interview.questionCount ?? 0
-                    const action = completed ? "View report" : "Continue"
-                    const date = formatDate(interview.createdAt)
+                    const date = shortDate(interview.createdAt)
+                    const type = interview.type === "hr" ? "HR" : "Technical"
+                    const difficulty = capitalise(interview.difficulty || "mixed")
+                    const status = completed ? "Completed" : `Unfinished · ${interview.currentQuestion ?? 0} of ${total}`
+                    const action = completed ? "View report" : "Resume"
 
                     return (
-                        <li key={interview._id} className='flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center'>
-                            <div className='min-w-0 flex-1'>
-                                <p className='truncate text-sm font-semibold text-white'>{interview.role}</p>
-
-                                <div className='mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-white/55'>
-                                    <Chip className='uppercase tracking-wider'>{interview.type === "hr" ? "HR" : "Technical"}</Chip>
-                                    {interview.company && <Chip>{interview.company}</Chip>}
-                                    {interview.difficulty && interview.difficulty !== "mixed" && (
-                                        <Chip className='capitalize'>{interview.difficulty}</Chip>
-                                    )}
-                                    <span>{total} questions</span>
-                                    <span aria-hidden="true">·</span>
+                        <li
+                            key={interview._id}
+                            className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[var(--space-4)] border-t border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] first:border-t-0 hover:bg-[var(--surface-55)] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]'
+                        >
+                            <div className='min-w-0'>
+                                <p className='m-0 mb-[3px] font-display text-[17px] font-semibold sm:truncate'>
+                                    {interview.role}
+                                    {interview.company ? ` · ${interview.company}` : ""}
+                                </p>
+                                <p className='m-0 text-[12px] text-[var(--text-55)]'>
+                                    {type} · {difficulty} · <span className='tnum'>{total}</span> questions ·{" "}
                                     <time dateTime={interview.createdAt}>{date}</time>
-                                </div>
+                                    {/* On a phone the status joins the meta line instead of taking a column. */}
+                                    <span className='sm:hidden'> · {status}</span>
+                                </p>
                             </div>
 
-                            <div className='flex items-center justify-between gap-3 sm:justify-end'>
-                                {completed ? (
-                                    <span className='flex items-center gap-1 text-xs text-emerald-300'>
-                                        <FiCheckCircle aria-hidden="true" /> Completed
-                                    </span>
-                                ) : (
-                                    <span className='flex items-center gap-1 text-xs text-amber-300'>
-                                        <FiClock aria-hidden="true" /> In progress · {interview.currentQuestion}/{total}
-                                    </span>
-                                )}
+                            <span
+                                className={`hidden whitespace-nowrap text-[11px] uppercase tracking-[0.08em] sm:inline ${
+                                    completed ? "text-[var(--color-accent-700)]" : "text-[var(--text-50)]"
+                                }`}
+                            >
+                                {status}
+                            </span>
 
+                            <span className='tnum min-w-[56px] text-right font-display text-[22px]'>
                                 {completed && (
-                                    <span className='w-14 text-right text-sm font-bold text-white'>
+                                    <>
                                         {interview.overallScore ?? 0}
-                                        <span className='text-[10px] font-normal text-white/40'>/100</span>
-                                    </span>
+                                        <span className='text-[12px] text-[var(--text-50)]'>/100</span>
+                                    </>
                                 )}
+                            </span>
 
-                                <button
-                                    type="button"
-                                    onClick={() => navigate(completed ? `/interview/${interview._id}/report` : `/interview/${interview._id}`)}
-                                    aria-label={`${action}: ${interview.role}, ${date}`}
-                                    className='inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10'>
-                                    {action} <FiArrowRight aria-hidden="true" />
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    navigate(completed ? `/interview/${interview._id}/report` : `/interview/${interview._id}`)
+                                }
+                                aria-label={`${action}: ${interview.role}, ${date}`}
+                                className={`min-h-[36px] cursor-pointer whitespace-nowrap rounded-[4px] border px-[var(--space-3)] font-display text-[12px] ${
+                                    completed
+                                        ? "border-[var(--color-divider)] hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]"
+                                        : "border-[var(--color-accent)] text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]"
+                                }`}
+                            >
+                                {action}
+                            </button>
                         </li>
                     )
                 })}
             </ul>
-
-            {interviews.length > VISIBLE_ROWS && (
-                <button
-                    type="button"
-                    onClick={() => setShowAll(!showAll)}
-                    aria-expanded={showAll}
-                    className='w-full border-t border-white/[0.08] py-2 text-xs text-white/60 transition-colors hover:text-white'>
-                    {showAll ? "Show fewer" : `Show all ${interviews.length} interviews`}
-                </button>
-            )}
-        </motion.div>
+        </section>
     )
 }
 

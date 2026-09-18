@@ -1,36 +1,31 @@
-import { motion } from "motion/react"
-function Statbox({ label, value, sub, subHighlight, index = 0 }) {
-  return (
-    <motion.div 
-    initial={{ opacity: 0, y: 20 }}
+/**
+ * One cell in the dashboard's figures band — not a card.
+ *
+ * The four black glass cards became a single ruled band, so each cell is just
+ * a label, a tabular figure and a line of context, with the rule between cells
+ * drawn by the band.
+ */
+function Statbox({ label, value, suffix, sub, accentSub = false }) {
+    return (
+        <div className="border-[var(--color-divider)] px-[var(--space-5)] py-[var(--space-4)] [&:not(:last-child)]:border-r">
+            <p className="m-0 mb-[6px] text-[11px] uppercase tracking-[0.08em] text-[var(--text-55)]">{label}</p>
 
-      animate={{ opacity: 1, y: 0 }}
+            <p className="tnum m-0 font-display text-[34px] font-normal leading-none">
+                {value}
+                {suffix && <span className="text-[17px] text-[var(--text-50)]">{suffix}</span>}
+            </p>
 
-      transition={{ duration: 0.4, delay: index * 0.08 }}
-
-      whileHover={{ y: -4 }}
-    className='relative overflow-hidden bg-[#000000]/90 backdrop-blur-2xl border border-white/10 rounded-xl p-3 md:p-4 flex flex-col gap-1 shadow-[0_8px_32px_rgba(0,0,0,0.18)] hover:border-white/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.28)] transition-all'>
-
-        <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none'/>
-
-        <p className='relative text-white/40 text-[9px] md:text-[11px] font-medium uppercase tracking-wider'>{label}</p>
-
-        <p className='relative text-white text-lg md:text-xl font-bold tracking-tight'>{value}</p>
-
-        {sub && (
-            <div className='relative flex items-center gap-1 mt-0.5 flex-wrap'>
-                {subHighlight && (
-                    <div className='text-[9px] font-semibold bg-white/10 text-white/70 px-1 py-0.5 rounded'>{subHighlight}</div>
-                )}
-
-                <span className='text-white/30 text-[9px] md:text-[11px]'>{sub}</span>
-
-            </div>
-        )}
-
-
-    </motion.div>
-  )
+            {sub && (
+                <p
+                    className={`m-0 mt-[6px] text-[12px] ${
+                        accentSub ? "text-[var(--color-accent-700)]" : "text-[var(--text-55)]"
+                    }`}
+                >
+                    {sub}
+                </p>
+            )}
+        </div>
+    )
 }
 
 export default Statbox

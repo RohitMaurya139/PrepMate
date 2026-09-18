@@ -1,38 +1,42 @@
-import { motion } from "motion/react"
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+
+import { shortDate } from "./dashboardSummary"
 
 /**
  * Overall interview score over time, one line per interview type.
  *
- * Colours are categorical slots 1-2 of the dataviz reference palette, stepped
- * for the dark card and validated with its palette script (all checks pass:
- * CVD ΔE 26.8, >= 3:1 against the card). Marks follow the same spec: 2px lines,
- * 8px dots with a 2px surface ring, solid hairline grid, a crosshair tooltip and
- * a table view so no value needs hovering.
+ * Technical is a solid accent line, HR a dashed ink line, so the two are told
+ * apart by stroke as well as colour. Marks follow the dataviz spec: 2px lines,
+ * 4px dots with a 2px paper ring, a horizontal-only hairline grid, a crosshair
+ * tooltip, one direct end label, a legend, and a table view so no value needs
+ * hovering.
  *
- * The x axis is real time, so gaps between interviews read honestly. Only the
- * series that owns the newest point gets a direct end label -- any other
- * series ends mid-plot, where its label would sit on top of the other line --
- * and the legend carries every series' latest score instead.
+ * HR_STROKE is the handoff's 55% ink. The dataviz validator scores it against
+ * the accent at a normal-vision ΔE of 12.0, under its 15 floor; the dash and
+ * the legend carry identity for now. neutral-700 (#605d5d) — the colour the
+ * design already uses for the HR dots — passes every check (ΔE 19.7) if the
+ * line should be darkened. It is one constant.
+ *
+ * The x axis is real time, so gaps between interviews read honestly.
  */
 
-/** The dashboard card: black at 90% over the white page. */
-const SURFACE = "#1a1a1a"
+const PAPER = "#f3f2f2"
+const ACCENT = "#b68235"
+const ACCENT_TEXT = "#7d5411"
+const HR_STROKE = "rgba(32,31,29,0.55)"
+const HR_DOT = "#605d5d"
+const GRID = "rgba(32,31,29,0.12)"
+const AXIS_TEXT = "rgba(32,31,29,0.5)"
 
 const SERIES = [
-    { key: "technical", label: "Technical", color: "#3987e5" },
-    { key: "hr", label: "HR", color: "#d95926" },
+    { key: "technical", label: "Technical", stroke: ACCENT, dot: ACCENT, dash: undefined, labelColor: ACCENT_TEXT },
+    { key: "hr", label: "HR", stroke: HR_STROKE, dot: HR_DOT, dash: "5 4", labelColor: "rgba(32,31,29,0.7)" },
 ]
-
-const INK = { secondary: "#c3c2b7", muted: "#898781" }
-const GRIDLINE = "#2c2c2a"
-const BASELINE = "#383835"
 
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-const formatDate = (value) =>
-    new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short" })
+const formatDate = shortDate
 
 const formatDateTime = (value) =>
     new Date(value).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
@@ -45,30 +49,45 @@ function TrendTooltip({ active, payload }) {
 
     // The value leads; the series and context follow.
     return (
-        <div className='rounded-lg border border-white/10 bg-[#0A0A0A]/95 px-3 py-2 text-xs shadow-2xl'>
-            <p className='text-sm font-semibold text-white'>
-                {row.score}<span className='font-normal text-white/40'>/100</span>
+        <div className='rounded-[4px] border border-[var(--color-divider)] bg-[var(--color-paper)] px-[var(--space-3)] py-[var(--space-2)] text-[12px] shadow-[var(--shadow-sm)]'>
+            <p className='tnum m-0 font-display text-[16px]'>
+                {row.score}
+                <span className='text-[11px] text-[var(--text-50)]'>/100</span>
             </p>
-            <p className='mt-1 flex items-center gap-1.5 text-white/65'>
-                <span className='inline-block h-0.5 w-3 rounded-full' style={{ backgroundColor: series?.color }} aria-hidden="true" />
+            <p className='m-0 mt-[2px] text-[var(--text-70)]'>
                 {series?.label} · {row.role}
             </p>
-            <p className='mt-0.5 text-white/40'>{formatDateTime(row.time)}</p>
+            <p className='m-0 text-[var(--text-50)]'>{formatDateTime(row.time)}</p>
         </div>
     )
 }
 
-/** A label beside one point, in text ink rather than the series colour. */
-const endLabel = (lastIndex, text) => {
+/** The latest value beside the last point of the series that owns the newest point. */
+const endLabel = (lastIndex, text, color) => {
     const EndLabel = ({ x, y, index }) =>
         index === lastIndex ? (
-            <text x={x + 9} y={y} dy={4} fill={INK.secondary} fontSize={11}>
+            <text
+                x={x + 10}
+                y={y}
+                dy={4}
+                fill={color}
+                fontSize={13}
+                fontFamily="Space Grotesk, system-ui, sans-serif"
+                style={{ fontFeatureSettings: '"tnum"' }}
+            >
                 {text}
             </text>
         ) : null
 
     return EndLabel
 }
+
+/** A short line in the series' own stroke, for the legend. */
+const Swatch = ({ series }) => (
+    <svg width="16" height="4" aria-hidden="true" className="shrink-0">
+        <line x1="0" y1="2" x2="16" y2="2" stroke={series.stroke} strokeWidth="2" strokeDasharray={series.dash} />
+    </svg>
+)
 
 function ScoreTrend({ trend = [] }) {
     const rows = trend
@@ -103,32 +122,25 @@ function ScoreTrend({ trend = [] }) {
     const tickFormatter = last - first < 2 * DAY ? formatDateTime : formatDate
 
     return (
-        <motion.figure
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className='relative m-0 overflow-hidden rounded-xl border border-white/10 bg-[#000000]/90 p-3 md:p-4 shadow-[0_8px_32px_rgba(0,0,0,0.18)]'>
-
+        <figure className='m-0 rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-30)] px-[var(--space-5)] pb-[var(--space-3)] pt-[var(--space-5)]'>
             <figcaption className='sr-only'>
                 Overall score across {rows.length} completed interviews. Latest {newest?.score} out of 100, best {best}.
             </figcaption>
 
-            {/* A legend whenever there are two series; one series is named by the section title. */}
-            {series.length > 1 && (
-                <ul className='mb-2 flex flex-wrap gap-4 text-xs text-white/65' aria-label="Legend">
-                    {series.map((item) => (
-                        <li key={item.key} className='flex items-center gap-1.5'>
-                            <span className='inline-block h-0.5 w-4 rounded-full' style={{ backgroundColor: item.color }} aria-hidden="true" />
-                            {item.label}
-                            <span className='text-white/40'>· latest {item.latest}</span>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            {/* The legend is always there: every line is named even where it is not labelled. */}
+            <ul className='m-0 mb-[var(--space-3)] flex list-none flex-wrap gap-[var(--space-5)] p-0 text-[12px]' aria-label="Legend">
+                {series.map((item) => (
+                    <li key={item.key} className='inline-flex items-center gap-[6px]'>
+                        <Swatch series={item} />
+                        {item.label}
+                        <span className='tnum text-[var(--text-55)]'>latest {item.latest}</span>
+                    </li>
+                ))}
+            </ul>
 
             <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={rows} margin={{ top: 12, right: 72, bottom: 4, left: 0 }}>
-                    <CartesianGrid stroke={GRIDLINE} vertical={false} />
+                <LineChart data={rows} margin={{ top: 12, right: 40, bottom: 4, left: 0 }}>
+                    <CartesianGrid stroke={GRID} vertical={false} />
 
                     <XAxis
                         dataKey="time"
@@ -136,8 +148,8 @@ function ScoreTrend({ trend = [] }) {
                         scale="time"
                         domain={domain}
                         tickFormatter={tickFormatter}
-                        stroke={BASELINE}
-                        tick={{ fill: INK.muted, fontSize: 10 }}
+                        axisLine={false}
+                        tick={{ fill: AXIS_TEXT, fontSize: 11 }}
                         tickLine={false}
                         minTickGap={24}
                         padding={{ left: 8, right: 8 }}
@@ -149,13 +161,10 @@ function ScoreTrend({ trend = [] }) {
                         width={32}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: INK.muted, fontSize: 10 }}
+                        tick={{ fill: AXIS_TEXT, fontSize: 11 }}
                     />
 
-                    <Tooltip
-                        content={<TrendTooltip />}
-                        cursor={{ stroke: "rgba(255,255,255,0.25)", strokeWidth: 1 }}
-                    />
+                    <Tooltip content={<TrendTooltip />} cursor={{ stroke: "rgba(32,31,29,0.25)", strokeWidth: 1 }} />
 
                     {series.map((item) => (
                         <Line
@@ -163,46 +172,48 @@ function ScoreTrend({ trend = [] }) {
                             type="linear"
                             dataKey={item.key}
                             name={item.label}
-                            stroke={item.color}
+                            stroke={item.stroke}
                             strokeWidth={2}
+                            strokeDasharray={item.dash}
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             connectNulls
-                            dot={{ r: 4, fill: item.color, stroke: SURFACE, strokeWidth: 2 }}
-                            activeDot={{ r: 5, fill: item.color, stroke: SURFACE, strokeWidth: 2 }}
-                            label={item.key === newest?.type ? endLabel(item.lastIndex, `${item.label} ${item.latest}`) : false}
+                            isAnimationActive={false}
+                            dot={{ r: 4, fill: item.dot, stroke: PAPER, strokeWidth: 2 }}
+                            activeDot={{ r: 5, fill: item.dot, stroke: PAPER, strokeWidth: 2 }}
+                            label={item.key === newest?.type ? endLabel(item.lastIndex, `${item.latest}`, item.labelColor) : false}
                         />
                     ))}
                 </LineChart>
             </ResponsiveContainer>
 
-            <details className='mt-2 text-xs text-white/60'>
-                <summary className='cursor-pointer select-none hover:text-white'>View as table</summary>
+            <details className='mt-[var(--space-2)] text-[12px] text-[var(--text-60)]'>
+                <summary className='cursor-pointer select-none hover:text-[var(--color-text)]'>View as table</summary>
 
-                <div className='mt-2 max-h-48 overflow-auto'>
-                    <table className='w-full text-left'>
-                        <thead className='text-white/40'>
+                <div className='mt-[var(--space-2)] max-h-48 overflow-auto'>
+                    <table className='w-full border-collapse text-left'>
+                        <thead className='text-[var(--text-55)]'>
                             <tr>
-                                <th scope="col" className='py-1 pr-3 font-medium'>Date</th>
-                                <th scope="col" className='py-1 pr-3 font-medium'>Type</th>
-                                <th scope="col" className='py-1 pr-3 font-medium'>Role</th>
-                                <th scope="col" className='py-1 text-right font-medium'>Score</th>
+                                <th scope="col" className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)] text-[11px] font-normal uppercase tracking-[0.08em]'>Date</th>
+                                <th scope="col" className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)] text-[11px] font-normal uppercase tracking-[0.08em]'>Type</th>
+                                <th scope="col" className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)] text-[11px] font-normal uppercase tracking-[0.08em]'>Role</th>
+                                <th scope="col" className='border-b border-[var(--color-divider)] py-[6px] text-right text-[11px] font-normal uppercase tracking-[0.08em]'>Score</th>
                             </tr>
                         </thead>
-                        <tbody className='text-white/75 [font-variant-numeric:tabular-nums]'>
+                        <tbody className='text-[var(--color-text)]'>
                             {[...rows].reverse().map((row) => (
-                                <tr key={row.index} className='border-t border-white/5'>
-                                    <td className='py-1 pr-3'>{formatDate(row.time)}</td>
-                                    <td className='py-1 pr-3'>{row.type === "hr" ? "HR" : "Technical"}</td>
-                                    <td className='py-1 pr-3'>{row.role}</td>
-                                    <td className='py-1 text-right'>{row.score}</td>
+                                <tr key={row.index}>
+                                    <td className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)]'>{formatDate(row.time)}</td>
+                                    <td className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)]'>{row.type === "hr" ? "HR" : "Technical"}</td>
+                                    <td className='border-b border-[var(--color-divider)] py-[6px] pr-[var(--space-3)]'>{row.role}</td>
+                                    <td className='tnum border-b border-[var(--color-divider)] py-[6px] text-right'>{row.score}</td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
             </details>
-        </motion.figure>
+        </figure>
     )
 }
 

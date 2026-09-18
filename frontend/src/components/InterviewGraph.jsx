@@ -1,69 +1,99 @@
-import { motion } from "motion/react";
-import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 
-function CustomTooltip({ active, payload }) {
-    if (active && payload?.length) {
-        return (
-            <div className='bg-[#0A0A0A]/95 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-white shadow-2xl'>
-                <p className="text-white/40 mb-0.5">{payload[0]?.payload?.skill}</p>
-                <p className="font-bold text-white">{payload[0]?.value}%</p>
+/**
+ * Skill breakdown: one radar per interview type, side by side.
+ *
+ * Technical is the accent at full strength; HR is the same geometry in ink,
+ * dashed. The two are told apart by stroke style as well as colour, so the
+ * pair never relies on hue alone.
+ *
+ * The radius is fixed at 0-100. It used to autoscale to the data, so a
+ * candidate averaging 60 everywhere saw a polygon filling the whole chart.
+ */
+const ACCENT = "#b68235"
+const INK = "#201f1d"
+const GRID = "rgba(32,31,29,0.12)"
+const LABEL = "rgba(32,31,29,0.62)"
 
-            </div>
-        )
-    }
-
-    // Recharts expects null, not undefined, when there is nothing to render.
-    return null
+const STYLES = {
+    technical: {
+        stroke: ACCENT,
+        fill: ACCENT,
+        fillOpacity: 0.12,
+        dasharray: undefined,
+        dot: ACCENT,
+    },
+    hr: {
+        stroke: "rgba(32,31,29,0.62)",
+        fill: INK,
+        fillOpacity: 0.07,
+        dasharray: "4 3",
+        dot: "rgba(32,31,29,0.62)",
+    },
 }
-function RadarCard({ title, data, color, index }) {
+
+function SkillTooltip({ active, payload }) {
+    if (!active || !payload?.length) return null
+
+    // The value leads, the skill follows.
     return (
+        <div className='rounded-[4px] border border-[var(--color-divider)] bg-[var(--color-paper)] px-[var(--space-2)] py-[6px] text-[12px] shadow-[var(--shadow-sm)]'>
+            <p className='tnum m-0 font-display text-[15px]'>
+                {payload[0]?.value}
+                <span className='text-[11px] text-[var(--text-50)]'>/100</span>
+            </p>
+            <p className='m-0 text-[var(--text-60)]'>{payload[0]?.payload?.skill}</p>
+        </div>
+    )
+}
 
-        <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.2 + index * 0.1 }}
-            whileHover={{ y: -4 }}
-            className='relative overflow-hidden bg-[#000000]/90 backdrop-blur-2xl border border-white/10 rounded-xl p-3 md:p-4
-                 flex flex-col shadow-[0_8px_32px_rgba(0,0,0,0.18)] hover:border-white/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.28)] transition-all'>
-            <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none' />
+const describe = (title, data) =>
+    `${title} skills: ` +
+    [...data]
+        .sort((a, b) => b.score - a.score)
+        .map((item) => `${String(item.skill).toLowerCase()} ${item.score}`)
+        .join(", ")
 
-            <div className='relative'>
-                <ResponsiveContainer width="100%" height={180}>
-                    <RadarChart data={data} cx="50%" cy="50%" outerRadius="68%">
-                        <PolarGrid stroke="rgba(255,255,255,0.08)" gridType="circle" />
-                        <PolarAngleAxis dataKey="skill"
-                            tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 9, fontWeight: 500 }} />
+function RadarFigure({ title, count, data, style }) {
+    return (
+        <figure className='m-0 rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-30)] p-[var(--space-4)]'>
+            <figcaption className='mb-[var(--space-2)] flex items-baseline justify-between'>
+                <span className='font-display text-[17px] font-semibold'>{title}</span>
+                <span className='text-[12px] text-[var(--text-55)]'>
+                    {count} interview{count === 1 ? "" : "s"}
+                </span>
+            </figcaption>
+
+            <div className='mx-auto max-w-[360px]' role="img" aria-label={describe(title, data)}>
+                <ResponsiveContainer width="100%" height={300}>
+                    <RadarChart data={data} cx="50%" cy="50%" outerRadius="70%">
+                        <PolarGrid gridType="circle" stroke={GRID} />
+                        <PolarRadiusAxis domain={[0, 100]} tickCount={5} tick={false} axisLine={false} />
+                        <PolarAngleAxis dataKey="skill" tick={{ fill: LABEL, fontSize: 9.5 }} />
                         <Radar
                             name={title}
                             dataKey="score"
-                            stroke={color}
-                            fill={color}
-                            fillOpacity={0.15}
-                            strokeWidth={2}
-                            dot={{ r: 2.5, fill: color, strokeWidth: 0 }} />
-                        <Tooltip content={<CustomTooltip/>}/>
+                            stroke={style.stroke}
+                            strokeWidth={1.6}
+                            strokeDasharray={style.dasharray}
+                            fill={style.fill}
+                            fillOpacity={style.fillOpacity}
+                            dot={{ r: 2.4, fill: style.dot, strokeWidth: 0 }}
+                            isAnimationActive={false}
+                        />
+                        <Tooltip content={<SkillTooltip />} />
                     </RadarChart>
                 </ResponsiveContainer>
-                <p className='text-white font-semibold text-xs text-center mt-2'>
-                    {title}
-                </p>
             </div>
-
-        </motion.div>
-
+        </figure>
     )
 }
 
 function InterviewGraph({ technicalData, hrData, technicalCount, hrCount }) {
     return (
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4'>
-            <RadarCard title={`Technical Interviews (${technicalCount})`}
-                data={technicalData} color="rgba(255,255,255,0.85)" index={0}
-            />
-            <RadarCard title={`HR Interviews (${hrCount})`}
-                data={hrData} color="rgba(180,180,180,0.85)" index={1}
-            />
-
+        <div className='grid gap-[var(--space-4)] [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]'>
+            <RadarFigure title="Technical" count={technicalCount} data={technicalData} style={STYLES.technical} />
+            <RadarFigure title="HR" count={hrCount} data={hrData} style={STYLES.hr} />
         </div>
     )
 }
