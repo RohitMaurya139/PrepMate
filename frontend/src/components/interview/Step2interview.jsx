@@ -27,6 +27,9 @@ function Step2interview({ interviewData, user }) {
   const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // The last submit was turned away by the rate limit: shown as its own notice, with a retry.
+  const [markerBusy, setMarkerBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
   const [timeLeft, setTimeLeft] = useState(interviewData.question.timer || 60);
   const [timerActive, setTimerActive] = useState(true);
@@ -435,6 +438,8 @@ function Step2interview({ interviewData, user }) {
     setTimerActive(false);
     setLoading(true);
     setError("");
+    setMarkerBusy(false);
+    setCopied(false);
     setNotice("");
 
     try {
@@ -458,6 +463,7 @@ function Step2interview({ interviewData, user }) {
           ? errorMessage(submitError, "The AI is busy. Wait a moment and submit again.")
           : errorMessage(submitError, "Could not submit your answer. Please try again.")
       );
+      setMarkerBusy(isRateLimited(submitError));
     } finally {
       submittingRef.current = false;
       if (!unmountedRef.current) setLoading(false);
@@ -465,6 +471,22 @@ function Step2interview({ interviewData, user }) {
   };
 
   const submit = () => handleSubmit();
+
+  /**
+   * "Submit again" after a rate limit. When the countdown had run out, the
+   * first attempt was the automatic one, so the retry is too: with nothing
+   * typed, a manual submit would do nothing.
+   */
+  const submitAgain = () => handleSubmit({ auto: timeLeft === 0, announce: false });
+
+  const copyAnswer = async () => {
+    try {
+      await navigator.clipboard.writeText(answerRef.current || "");
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   /**
    * "Skip question", which the redesign puts beside Submit.
@@ -726,7 +748,39 @@ function Step2interview({ interviewData, user }) {
             </div>
           )}
 
-          {error && (
+          {markerBusy ? (
+            <div
+              role="alert"
+              className='relative max-w-[760px] rounded-[4px] border border-[var(--color-accent-500)] border-l-[3px] border-l-[var(--color-accent)] bg-[rgba(182,130,53,0.1)] px-[var(--space-4)] py-[var(--space-3)]'
+            >
+              <p className='m-0 font-display text-[16px] font-semibold text-[var(--color-accent-200)]'>
+                The marker is busy — your answer is safe
+              </p>
+              <p className='m-0 mt-[4px] text-[13px] leading-[1.6] text-[var(--ink-text-78)]'>
+                Your answer is kept as written and the countdown is paused. The interview was paid for when it began,
+                so submitting again costs nothing.
+              </p>
+              <div className='mt-[var(--space-3)] flex flex-wrap gap-[var(--space-2)]'>
+                <button
+                  type="button"
+                  onClick={submitAgain}
+                  disabled={loading}
+                  className='min-h-[36px] cursor-pointer rounded-[4px] border border-[var(--color-accent-500)] bg-[rgba(182,130,53,0.14)] px-[var(--space-3)] font-display text-[13px] font-semibold text-[var(--color-accent-200)] hover:bg-[rgba(182,130,53,0.22)] disabled:cursor-not-allowed disabled:opacity-45'
+                >
+                  {loading ? "Submitting…" : "Submit again"}
+                </button>
+                {answer.trim() && (
+                  <button
+                    type="button"
+                    onClick={copyAnswer}
+                    className='min-h-[36px] cursor-pointer rounded-[4px] border border-[var(--ink-rule-strong)] px-[var(--space-3)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
+                  >
+                    {copied ? "Copied" : "Copy my answer"}
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : error && (
             <p
               role="alert"
               className='relative m-0 max-w-[760px] rounded-[4px] border border-[var(--color-accent-500)] bg-[rgba(182,130,53,0.1)] px-[var(--space-4)] py-[var(--space-2)] text-[13px] text-[var(--color-accent-200)]'

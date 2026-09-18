@@ -20,10 +20,11 @@ const InterviewReport = lazy(() => import('./pages/InterviewReport'))
 const Roadmap = lazy(() => import('./pages/Roadmap'))
 const Billing = lazy(() => import('./pages/Billing'))
 
+/** A 2px accent rule across the top of the paper, pulsing like the skeletons while a page loads. */
 function LoadingBar() {
   return (
-    <div className="fixed top-0 left-0 w-full z-[9999]" role="progressbar" aria-label="Loading">
-      <div className="h-1 bg-black animate-pulse w-full" />
+    <div className="fixed inset-0 z-[9999] bg-[var(--color-paper)]" role="progressbar" aria-label="Loading">
+      <div className="h-[2px] w-full bg-[var(--color-accent)] [animation:skeletonPulse_1.6s_ease-in-out_infinite]" />
     </div>
   )
 }

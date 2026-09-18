@@ -1,5 +1,8 @@
 import { Component } from 'react'
 
+import { AlertTriangle } from 'lucide-react'
+
+import { button } from './controls'
 import { isChunkLoadError, reloadOnce } from '../utils/chunkReload'
 
 /**
@@ -32,7 +35,7 @@ export default class AppErrorBoundary extends Component {
 
     if (reloading) {
       return (
-        <p role="status" className="min-h-screen flex items-center justify-center px-4 text-sm text-gray-600">
+        <p role="status" className="m-0 flex min-h-screen items-center justify-center bg-[var(--color-paper)] px-[var(--space-4)] text-[14px] text-[var(--text-60)]">
           Loading the latest version…
         </p>
       )
@@ -41,13 +44,14 @@ export default class AppErrorBoundary extends Component {
     const updated = isChunkLoadError(error)
 
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div role="alert" className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm sm:p-8">
-          <h1 className="text-xl font-semibold text-gray-900">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--color-paper)] px-[var(--space-4)] text-[var(--color-text)]">
+        <div role="alert" className="w-full max-w-md rounded-[4px] border border-[var(--color-divider)] p-[var(--space-6)]">
+          <AlertTriangle size={20} strokeWidth={1.6} className="text-[var(--color-accent-700)]" aria-hidden="true" />
+          <h1 className="m-0 mt-[var(--space-3)] font-display text-[21px] font-semibold">
             {updated ? 'FresherAI has been updated' : 'Something went wrong'}
           </h1>
 
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="m-0 mt-[var(--space-2)] text-[14px] leading-[1.7] text-[var(--text-70)]">
             {updated
               ? "This page couldn't load because a new version was released. Reload to continue."
               : 'This page hit an unexpected error. Reloading usually fixes it.'}
@@ -56,7 +60,7 @@ export default class AppErrorBoundary extends Component {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-6 inline-flex items-center justify-center rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            className={`${button("primary")} mt-[var(--space-5)] min-h-[44px]`}
           >
             Reload
           </button>

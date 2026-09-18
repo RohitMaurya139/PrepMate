@@ -13,11 +13,8 @@ function ImportBanner({ status, message, code, onCancel, onRetry, onQuickImport,
             <div role='status' aria-live='polite'>
                 {status === 'loading' && (
                     <div className='mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-55)] px-[var(--space-4)] py-[var(--space-3)]'>
-                        <div className='flex min-w-0 items-center gap-[var(--space-3)]'>
-                            <span aria-hidden='true'
-                                className='h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-divider)] border-t-[var(--color-accent)] motion-reduce:animate-none' />
-                            <p className='m-0 text-[14px] text-[var(--text-70)]'>Reading your uploaded resume. This can take up to a minute.</p>
-                        </div>
+                        {/* Words, not a spinner: the design names what is happening instead. */}
+                        <p className='m-0 min-w-0 text-[14px] text-[var(--text-70)]'>Reading your uploaded resume… This can take up to a minute.</p>
                         <button type='button' onClick={onCancel} className={BUTTON}>Cancel</button>
                     </div>
                 )}
