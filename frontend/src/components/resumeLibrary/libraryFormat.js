@@ -6,10 +6,13 @@
 /** Mirrors MAX_RESUMES in the resume service. */
 export const MAX_RESUMES = 5;
 
-const shortDate = (value) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-};
+import { formatDay } from "../scorer/reportView.js";
+
+/**
+ * "18 Sep", the same as every other date in the app. The browser locale used to
+ * decide here, so the picker read "Sep 18" beside "18 Sep" everywhere else.
+ */
+const shortDate = formatDay;
 
 /** The line under a resume's name: its score, or that it has none yet, and when it changed. */
 export const resumeMeta = (item) =>

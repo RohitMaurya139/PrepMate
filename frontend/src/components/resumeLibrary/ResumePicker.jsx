@@ -1,11 +1,14 @@
 import { useId, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { FiCheckCircle, FiFileText, FiUploadCloud } from 'react-icons/fi'
+import { Upload } from 'lucide-react'
 import { MAX_RESUMES, resumeMeta } from './libraryFormat'
 
 /**
  * Choose which library resume to match, or add one. Adding is free: the PDF's
  * text is read now, and the resume can be scored later in the Scorer.
+ *
+ * One bordered list of radio rows. The chosen row carries an 8% accent tint,
+ * an inset 2px accent rule and a filled themed dot.
  */
 function ResumePicker({ items, loaded, selectedId, onSelect, onUpload, uploading = false, uploadError = null }) {
     const labelId = useId()
@@ -20,59 +23,92 @@ function ResumePicker({ items, loaded, selectedId, onSelect, onUpload, uploading
     }
 
     return (
-        <div className='space-y-2'>
-            <p id={labelId} className='text-[10px] font-semibold uppercase tracking-wider text-black/70'>Which resume?</p>
+        <div>
+            <p id={labelId} className='m-0 mb-[6px] text-[11px] uppercase tracking-[0.08em] text-[var(--text-65)]'>Which resume</p>
 
-            {!loaded ? (
-                <p className='text-xs text-black/40'>Loading your resumes…</p>
-            ) : items.length === 0 ? (
-                <p className='rounded-xl border border-dashed border-black/15 bg-[#F8F9FA] px-3 py-2.5 text-xs text-black/55'>
-                    No resumes yet. Upload a PDF below to match it against a job.
-                </p>
-            ) : (
-                <div role="radiogroup" aria-labelledby={labelId} className='space-y-1.5'>
-                    {items.map((item) => {
-                        const selected = item._id === selectedId
+            <div className='overflow-hidden rounded-[4px] border border-[var(--color-divider)]'>
+                {!loaded ? (
+                    <div className='p-[var(--space-3)]'>
+                        <div className='skeleton h-[14px] w-[60%]' />
+                        <div className='skeleton mt-[6px] h-[11px] w-[35%]' />
+                    </div>
+                ) : items.length === 0 ? (
+                    <p className='m-0 p-[var(--space-3)] text-[13px] text-[var(--text-60)]'>
+                        No resumes yet. Upload a PDF below to match it against a job.
+                    </p>
+                ) : (
+                    <div role="radiogroup" aria-labelledby={labelId}>
+                        {items.map((item) => {
+                            const selected = item._id === selectedId
 
-                        return (
-                            <button key={item._id} type="button" role="radio" aria-checked={selected} onClick={() => onSelect(item._id)}
-                                className={`flex w-full items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left transition ${selected ? "border-black bg-black/[0.03]" : "border-black/10 hover:border-black/30"}`}>
-                                <FiFileText className='shrink-0 text-black/40' aria-hidden="true" />
-                                <span className='min-w-0 flex-1'>
-                                    <span className='block truncate text-xs font-semibold'>{item.label}</span>
-                                    <span className='block text-[10px] text-black/45'>{resumeMeta(item)}</span>
-                                </span>
-                                {item.isDefault && (
-                                    <span className='shrink-0 rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-medium text-black/60'>Default</span>
-                                )}
-                                {selected && <FiCheckCircle className='shrink-0' aria-hidden="true" />}
-                            </button>
-                        )
-                    })}
-                </div>
-            )}
+                            return (
+                                <button
+                                    key={item._id}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={selected}
+                                    onClick={() => onSelect(item._id)}
+                                    className={`flex min-h-[48px] w-full cursor-pointer items-center gap-[var(--space-3)] border-b border-[var(--color-divider)] px-[var(--space-3)] py-[var(--space-2)] text-left ${
+                                        selected
+                                            ? "bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)] shadow-[inset_2px_0_0_var(--color-accent)]"
+                                            : "hover:bg-[var(--surface-55)]"
+                                    }`}
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className={`h-[16px] w-[16px] shrink-0 rounded-full border-[1.5px] ${
+                                            selected
+                                                ? "border-[var(--color-accent)] bg-[var(--color-accent)] shadow-[inset_0_0_0_3px_var(--color-paper)]"
+                                                : "border-[var(--color-divider)]"
+                                        }`}
+                                    />
+                                    <span className='min-w-0 flex-1'>
+                                        <span className='block truncate text-[14px]'>{item.label}</span>
+                                        <span className='block text-[12px] text-[var(--text-55)]'>
+                                            {resumeMeta(item)}
+                                            {item.isDefault ? " · default" : ""}
+                                        </span>
+                                    </span>
+                                </button>
+                            )
+                        })}
+                    </div>
+                )}
 
-            <label
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                    event.preventDefault()
-                    choose(event.dataTransfer.files?.[0])
-                }}
-                className={`flex items-center justify-center gap-2 rounded-xl border-2 border-dashed px-3 py-2.5 text-xs transition ${blocked ? "cursor-not-allowed border-black/10 text-black/35" : "cursor-pointer border-black/20 text-black/60 hover:border-black/40 hover:text-[#0A0A0A]"}`}>
-                <FiUploadCloud aria-hidden="true" />
-                {uploading ? "Uploading…" : full ? `Library full (${MAX_RESUMES} resumes)` : "Upload a PDF · free"}
-                <input ref={inputRef} type="file" accept=".pdf,application/pdf" className='sr-only' disabled={blocked}
-                    onChange={(event) => choose(event.target.files?.[0])} />
-            </label>
+                <label
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                        event.preventDefault()
+                        choose(event.dataTransfer.files?.[0])
+                    }}
+                    className={`flex min-h-[44px] items-center gap-[var(--space-2)] px-[var(--space-3)] text-[13px] has-[:focus-visible]:bg-[var(--surface-55)] ${
+                        blocked ? "cursor-not-allowed text-[var(--text-50)]" : "cursor-pointer text-[var(--color-accent-700)] hover:bg-[var(--surface-55)]"
+                    }`}
+                >
+                    <Upload size={14} strokeWidth={1.6} aria-hidden="true" />
+                    {uploading ? "Uploading…" : full ? `Library full (${MAX_RESUMES} resumes)` : "Upload a PDF — free, text only"}
+                    <input
+                        ref={inputRef}
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        className='sr-only'
+                        disabled={blocked}
+                        onChange={(event) => choose(event.target.files?.[0])}
+                    />
+                </label>
+            </div>
 
             {full && (
-                <p className='text-[10px] text-black/45'>
-                    Delete a resume in the <Link to="/scorer" className='font-semibold underline underline-offset-2'>Resume Scorer</Link> to add another.
+                <p className='m-0 mt-[6px] text-[12px] text-[var(--text-55)]'>
+                    Delete a resume in the{" "}
+                    <Link to="/scorer" className='text-[var(--color-accent-700)] underline underline-offset-2'>Resume scorer</Link> to add another.
                 </p>
             )}
 
             {uploadError && (
-                <p role="alert" className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700'>{uploadError}</p>
+                <p role="alert" className='m-0 mt-[6px] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[13px] text-[var(--color-accent-800)]'>
+                    {uploadError}
+                </p>
             )}
         </div>
     )
