@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { FiX } from 'react-icons/fi'
+import { X } from 'lucide-react'
 import { ICON_BUTTON } from '../styles.js'
 
 /**
@@ -26,19 +26,19 @@ function Dialog({ open, onClose, title, description, children }) {
             onClose={() => {
                 if (open) onClose()
             }}
-            className='m-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-black/10 bg-white p-0 text-[#0A0A0A] shadow-2xl backdrop:bg-black/40'
+            className='m-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-[4px] border border-[var(--color-divider)] bg-[var(--color-paper)] p-0 text-[var(--color-text)] shadow-[var(--shadow-lg)] backdrop:bg-[color-mix(in_srgb,var(--color-ink)_45%,transparent)]'
         >
             <div className='flex max-h-[calc(100dvh-2rem)] flex-col'>
-                <div className='flex items-start justify-between gap-3 border-b border-black/8 px-4 py-3 sm:px-5'>
+                <div className='flex items-start justify-between gap-[var(--space-3)] border-b border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] sm:px-[var(--space-5)]'>
                     <div className='min-w-0'>
-                        <h2 id={titleId} className='text-base font-bold sm:text-lg'>{title}</h2>
-                        {description && <p id={descriptionId} className='mt-0.5 text-sm leading-6 text-black/55'>{description}</p>}
+                        <h2 id={titleId} className='m-0 font-display text-[19px] font-semibold'>{title}</h2>
+                        {description && <p id={descriptionId} className='m-0 mt-[2px] text-[13px] leading-[1.6] text-[var(--text-60)]'>{description}</p>}
                     </div>
                     <button type='button' onClick={onClose} className={ICON_BUTTON} aria-label='Close'>
-                        <FiX aria-hidden='true' />
+                        <X size={14} strokeWidth={1.6} aria-hidden='true' />
                     </button>
                 </div>
-                <div className='min-h-0 overflow-y-auto px-4 py-4 sm:px-5'>{children}</div>
+                <div className='min-h-0 overflow-y-auto px-[var(--space-4)] py-[var(--space-4)] sm:px-[var(--space-5)]'>{children}</div>
             </div>
         </dialog>
     )

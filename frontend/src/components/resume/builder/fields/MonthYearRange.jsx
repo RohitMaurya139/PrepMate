@@ -27,12 +27,12 @@ function MonthYearRange({ start, end, current, dateText, onChange, currentLabel 
                 />
             </div>
 
-            <label className='inline-flex min-h-11 items-center gap-2 text-sm text-black/70 sm:min-h-8'>
+            <label className='inline-flex min-h-11 cursor-pointer items-center gap-[var(--space-2)] text-[14px] text-[var(--text-70)] sm:min-h-8'>
                 <input
                     type='checkbox'
                     checked={current}
                     onChange={(event) => change({ current: event.target.checked })}
-                    className='h-4 w-4 accent-black'
+                    className='h-4 w-4 accent-[var(--color-accent)]'
                 />
                 {currentLabel}
             </label>

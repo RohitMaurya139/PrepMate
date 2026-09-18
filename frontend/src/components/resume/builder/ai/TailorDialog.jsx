@@ -1,20 +1,20 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiArrowLeft, FiCopy, FiZap } from 'react-icons/fi'
+import { ArrowLeft, Copy } from 'lucide-react'
 import { costLabel } from '../../../../hooks/usePricing'
 import { getAt, refKey } from '../../model/paths.js'
 import TextAreaField from '../fields/TextAreaField.jsx'
 import TextField from '../fields/TextField.jsx'
 import { refLabel } from '../sectionMeta.js'
-import { BUTTON, HINT, PRIMARY_BUTTON } from '../styles.js'
+import { ALERT, BUTTON, HINT, LINK, PRIMARY_BUTTON } from '../styles.js'
 
 const JOB_MIN_CHARS = 200
 const JOB_MAX_CHARS = 15_000
 
 const PLACE_TEXT = { summary: 'your summary', experience: 'your experience', projects: 'your projects' }
 
-const FIELDSET = 'flex flex-col gap-2 rounded-xl border border-black/10 p-3'
-const LEGEND = 'px-1 text-sm font-semibold'
+const FIELDSET = 'm-0 flex flex-col gap-[var(--space-2)] rounded-[4px] border border-[var(--color-divider)] p-[var(--space-3)]'
+const LEGEND = 'px-[4px] font-display text-[14px] font-semibold'
 
 /**
  * The suggestions for one job, to tick through. Only what's ticked is applied;
@@ -52,22 +52,22 @@ function TailorReview({ resume, suggestions, onApply, onApplyToCopy, onEditJob, 
     const empty = !suggestions.summary && !skillOrder.length && !bullets.length && !suggestions.missingKeywords.length
 
     return (
-        <div className='flex flex-col gap-4'>
-            <p className='text-sm leading-6 text-black/65'>
+        <div className='flex flex-col gap-[var(--space-4)]'>
+            <p className='m-0 text-[14px] leading-[1.7] text-[var(--text-65)]'>
                 Tick what to apply. Every suggestion is built from what your resume already says, so check that each one reads true.
             </p>
 
-            {empty && <p className='text-sm text-black/65'>There were no changes to suggest for this job.</p>}
+            {empty && <p className='m-0 text-[14px] text-[var(--text-65)]'>There were no changes to suggest for this job.</p>}
 
             {suggestions.summary && (
                 <fieldset className={FIELDSET}>
                     <legend className={LEGEND}>Summary</legend>
-                    <label className='flex items-start gap-2.5'>
-                        <input type='checkbox' checked={choice.summary} className='mt-1 h-4 w-4 shrink-0 accent-black'
+                    <label className='flex cursor-pointer items-start gap-[var(--space-2)]'>
+                        <input type='checkbox' checked={choice.summary} className='mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]'
                             onChange={(event) => setChoice((current) => ({ ...current, summary: event.target.checked }))} />
-                        <span className='text-sm leading-6'>{suggestions.summary}</span>
+                        <span className='text-[14px] leading-[1.7]'>{suggestions.summary}</span>
                     </label>
-                    {resume.summary.trim() && <p className='text-xs leading-5 text-black/50'>Now: {resume.summary}</p>}
+                    {resume.summary.trim() && <p className='m-0 text-[12px] leading-[1.6] text-[var(--text-55)]'>Now: {resume.summary}</p>}
                 </fieldset>
             )}
 
@@ -79,11 +79,11 @@ function TailorReview({ resume, suggestions, onApply, onApplyToCopy, onEditJob, 
                         const group = resume.skillGroups.find((item) => item.id === ref.entryId)
 
                         return (
-                            <label key={ref.entryId} className='flex items-start gap-2.5'>
-                                <input type='checkbox' checked={choice.skillOrder.includes(ref.entryId)} className='mt-1 h-4 w-4 shrink-0 accent-black'
+                            <label key={ref.entryId} className='flex cursor-pointer items-start gap-[var(--space-2)]'>
+                                <input type='checkbox' checked={choice.skillOrder.includes(ref.entryId)} className='mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]'
                                     onChange={() => toggle('skillOrder', ref.entryId)} />
-                                <span className='text-sm leading-6'>
-                                    <strong>{group.label.trim() || 'Skills'}:</strong> {skills.join(', ')}
+                                <span className='text-[14px] leading-[1.7]'>
+                                    <strong className='font-semibold'>{group.label.trim() || 'Skills'}:</strong> {skills.join(', ')}
                                 </span>
                             </label>
                         )
@@ -98,14 +98,14 @@ function TailorReview({ resume, suggestions, onApply, onApplyToCopy, onEditJob, 
                         const key = refKey(ref)
 
                         return (
-                            <label key={key} className='flex items-start gap-2.5 rounded-lg border border-black/8 p-2.5'>
-                                <input type='checkbox' checked={choice.bullets.includes(key)} className='mt-1 h-4 w-4 shrink-0 accent-black'
+                            <label key={key} className='flex cursor-pointer items-start gap-[var(--space-2)] border-t border-[var(--color-divider)] pt-[var(--space-2)] first-of-type:border-t-0 first-of-type:pt-0'>
+                                <input type='checkbox' checked={choice.bullets.includes(key)} className='mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]'
                                     onChange={() => toggle('bullets', key)} />
-                                <span className='flex min-w-0 flex-col gap-0.5'>
-                                    <span className='text-xs text-black/50'>{refLabel(resume, ref)}</span>
-                                    <span className='text-sm leading-6'>{text}</span>
-                                    <span className='text-xs leading-5 text-black/50'>Now: {getAt(resume, ref).text}</span>
-                                    {reason && <span className='text-xs leading-5 text-violet-700'>{reason}</span>}
+                                <span className='flex min-w-0 flex-col gap-[2px]'>
+                                    <span className='text-[11px] uppercase tracking-[0.06em] text-[var(--text-55)]'>{refLabel(resume, ref)}</span>
+                                    <span className='text-[14px] leading-[1.7]'>{text}</span>
+                                    <span className='text-[12px] leading-[1.6] text-[var(--text-55)]'>Now: {getAt(resume, ref).text}</span>
+                                    {reason && <span className='text-[12px] leading-[1.6] text-[var(--color-accent-700)]'>{reason}</span>}
                                 </span>
                             </label>
                         )
@@ -116,14 +116,14 @@ function TailorReview({ resume, suggestions, onApply, onApplyToCopy, onEditJob, 
             {suggestions.missingKeywords.length > 0 && (
                 <fieldset className={FIELDSET}>
                     <legend className={LEGEND}>Keywords your resume doesn&apos;t mention</legend>
-                    <p className='text-xs leading-5 text-amber-800'>Tick only skills you really have. Ticked keywords are added to your skills.</p>
-                    <div className='flex flex-wrap gap-2'>
+                    <p className='m-0 text-[12px] leading-[1.6] text-[var(--color-accent-800)]'>Tick only skills you really have. Ticked keywords are added to your skills.</p>
+                    <div className='flex flex-wrap gap-[var(--space-2)]'>
                         {suggestions.missingKeywords.map(({ keyword, where }) => (
-                            <label key={keyword} className='inline-flex min-h-11 items-center gap-2 rounded-full border border-black/15 px-3 text-sm sm:min-h-9'>
-                                <input type='checkbox' checked={choice.keywords.includes(keyword)} className='h-4 w-4 accent-black'
+                            <label key={keyword} className='inline-flex min-h-11 cursor-pointer items-center gap-[var(--space-2)] rounded-[4px] border border-[var(--color-divider)] px-[var(--space-3)] text-[14px] has-[:checked]:border-[var(--color-accent)] sm:min-h-9'>
+                                <input type='checkbox' checked={choice.keywords.includes(keyword)} className='h-4 w-4 accent-[var(--color-accent)]'
                                     onChange={() => toggle('keywords', keyword)} />
                                 {keyword}
-                                {Object.hasOwn(PLACE_TEXT, where) && <span className='text-xs text-black/45'>· worth a mention in {PLACE_TEXT[where]}</span>}
+                                {Object.hasOwn(PLACE_TEXT, where) && <span className='text-[12px] text-[var(--text-55)]'>· worth a mention in {PLACE_TEXT[where]}</span>}
                             </label>
                         ))}
                     </div>
@@ -131,20 +131,20 @@ function TailorReview({ resume, suggestions, onApply, onApplyToCopy, onEditJob, 
             )}
 
             {copy.message && (
-                <p role='alert' className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700'>{copy.message}</p>
+                <p role='alert' className={ALERT}>{copy.message}</p>
             )}
 
-            <div className='flex flex-wrap gap-2 border-t border-black/8 pt-4'>
+            <div className='flex flex-wrap gap-[var(--space-2)] border-t border-[var(--color-divider)] pt-[var(--space-4)]'>
                 <button type='button' onClick={() => onApply(choice)} disabled={!count || copy.busy} className={PRIMARY_BUTTON}>
                     Apply {count} {count === 1 ? 'change' : 'changes'}
                 </button>
                 {onApplyToCopy && (
                     <button type='button' onClick={applyToCopy} disabled={!count || copy.busy} aria-describedby={copyHintId} className={BUTTON}>
-                        <FiCopy aria-hidden='true' /> {copy.busy ? 'Saving a copy…' : 'Apply to a copy'}
+                        <Copy size={14} strokeWidth={1.6} aria-hidden='true' /> {copy.busy ? 'Saving a copy…' : 'Apply to a copy'}
                     </button>
                 )}
                 <button type='button' onClick={onEditJob} className={BUTTON}>
-                    <FiArrowLeft aria-hidden='true' /> Change job
+                    <ArrowLeft size={14} strokeWidth={1.6} aria-hidden='true' /> Change job
                 </button>
                 <button type='button' onClick={onDiscard} className={BUTTON}>Discard suggestions</button>
             </div>
@@ -194,13 +194,13 @@ function TailorDialog({ resume, tailoring, cost, onApply, onApplyToCopy }) {
     }
 
     return (
-        <form id={formId} onSubmit={submit} className='flex flex-col gap-4'>
-            <p className='text-sm leading-6 text-black/65'>
+        <form id={formId} onSubmit={submit} className='flex flex-col gap-[var(--space-4)]'>
+            <p className='m-0 text-[14px] leading-[1.7] text-[var(--text-65)]'>
                 Paste the job you&apos;re applying for. You&apos;ll get a sharper summary, your skills in the order this job cares about,
                 stronger bullets and the keywords you&apos;re missing, to review one by one.
             </p>
 
-            <div className='grid gap-3 sm:grid-cols-2'>
+            <div className='grid gap-[var(--space-3)] sm:grid-cols-2'>
                 <TextField label='Job title (optional)' value={job.title} maxLength={120} placeholder='Backend Developer'
                     onChange={setField('title')} />
                 <TextField label='Company (optional)' value={job.company} maxLength={80} placeholder='Acme Technologies'
@@ -218,15 +218,14 @@ function TailorDialog({ resume, tailoring, cost, onApply, onApplyToCopy }) {
             />
 
             {error && (
-                <p role='alert' className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700'>
+                <p role='alert' className={ALERT}>
                     {error.message}
-                    {error.needsCoins && <> <Link to='/billing' className='font-semibold underline'>Buy coins</Link></>}
+                    {error.needsCoins && <> <Link to='/billing' className={LINK}>Buy coins</Link></>}
                 </p>
             )}
 
-            <div className='flex flex-wrap gap-2'>
+            <div className='flex flex-wrap gap-[var(--space-2)]'>
                 <button type='submit' disabled={busy || chars < JOB_MIN_CHARS} className={PRIMARY_BUTTON}>
-                    <FiZap aria-hidden='true' />
                     {busy ? 'Reading the job…' : `Get suggestions${costLabel(cost)}`}
                 </button>
                 {data && (

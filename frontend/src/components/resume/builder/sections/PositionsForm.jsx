@@ -1,4 +1,4 @@
-import { FiPlus } from 'react-icons/fi'
+import { Plus } from 'lucide-react'
 import { refKey, updateAt } from '../../model/paths.js'
 import { CAPS } from '../../model/schema.js'
 import { blankEntry } from '../../model/sections.js'
@@ -87,7 +87,7 @@ function PositionsForm({ resume, update, undo, assist, assistCost, bulletCost })
 
             <button type='button' className={ADD_BUTTON} disabled={resume.positions.length >= CAPS.entries}
                 onClick={() => actions.add(blankEntry('positions'))}>
-                <FiPlus aria-hidden='true' /> Add position
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add position
             </button>
         </div>
     )

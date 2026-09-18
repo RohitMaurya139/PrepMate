@@ -1,10 +1,10 @@
 import { useId, useRef } from 'react'
-import { FiArrowDown, FiArrowUp, FiPlus, FiTrash2 } from 'react-icons/fi'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { newId } from '../../model/ids.js'
 import { splitBullets } from '../../model/migrate.js'
 import { moveById, removeById } from '../../model/paths.js'
 import { CAPS } from '../../model/schema.js'
-import { ADD_BUTTON, FIELD, HINT, ICON_BUTTON, LABEL } from '../styles.js'
+import { ADD_BUTTON, DANGER_ICON, FIELD, HINT, ICON_BUTTON, LABEL } from '../styles.js'
 
 const insertAfter = (list, afterId, items, max) => {
     const at = list.findIndex((item) => item.id === afterId)
@@ -105,19 +105,19 @@ function BulletEditor({
     }
 
     return (
-        <div className='flex min-w-0 flex-col gap-2'>
-            <div className='flex items-baseline justify-between gap-2'>
+        <div className='flex min-w-0 flex-col gap-[var(--space-2)]'>
+            <div className='flex items-baseline justify-between gap-[var(--space-2)]'>
                 <span id={labelId} className={LABEL}>{label}</span>
-                <span className={HINT}>{bullets.length}/{max}</span>
+                <span className={`${HINT} tnum`}>{bullets.length}/{max}</span>
             </div>
             {hint ? <p className={HINT}>{hint}</p> : null}
 
             {bullets.length > 0 && (
-                <ol aria-labelledby={labelId} className='flex flex-col gap-2'>
+                <ol aria-labelledby={labelId} className='m-0 flex list-none flex-col gap-[var(--space-3)] p-0'>
                     {bullets.map((bullet, index) => (
-                        <li key={bullet.id} className='flex flex-col gap-1.5'>
-                            <div className='flex items-start gap-1'>
-                                <span aria-hidden='true' className='mt-2.5 w-3 shrink-0 text-center text-black/35'>•</span>
+                        <li key={bullet.id} className='flex flex-col gap-[6px]'>
+                            <div className='flex items-start gap-[var(--space-2)]'>
+                                <span aria-hidden='true' className='w-[9px] shrink-0 text-center font-display leading-[2.4] text-[var(--color-accent)]'>·</span>
                                 <textarea
                                     ref={bindNode(bullet.id)}
                                     id={`bullet-${bullet.id}`}
@@ -132,23 +132,23 @@ function BulletEditor({
                                     }}
                                     onKeyDown={(event) => onKeyDown(event, bullet, index)}
                                     onPaste={(event) => onPaste(event, bullet)}
-                                    className={`${FIELD} field-sizing-content min-w-0 flex-1 resize-none leading-6`}
+                                    className={`${FIELD} field-sizing-content min-w-0 flex-1 resize-none leading-[1.65]`}
                                 />
-                                <div className='flex shrink-0 flex-col sm:flex-row'>
+                                <div className='flex shrink-0 flex-col gap-[4px] sm:flex-row'>
                                     <button type='button' className={ICON_BUTTON} disabled={index === 0}
                                         aria-label={`Move ${itemName} ${index + 1} up`} title='Move up'
                                         onClick={() => onChange((list) => moveById(list, bullet.id, -1))}>
-                                        <FiArrowUp aria-hidden='true' />
+                                        <ArrowUp size={14} strokeWidth={1.6} aria-hidden='true' />
                                     </button>
                                     <button type='button' className={ICON_BUTTON} disabled={index === bullets.length - 1}
                                         aria-label={`Move ${itemName} ${index + 1} down`} title='Move down'
                                         onClick={() => onChange((list) => moveById(list, bullet.id, 1))}>
-                                        <FiArrowDown aria-hidden='true' />
+                                        <ArrowDown size={14} strokeWidth={1.6} aria-hidden='true' />
                                     </button>
-                                    <button type='button' className={`${ICON_BUTTON} hover:text-red-600`}
+                                    <button type='button' className={`${ICON_BUTTON} ${DANGER_ICON}`}
                                         aria-label={`Remove ${itemName} ${index + 1}`} title='Remove'
                                         onClick={() => remove(bullet, index)}>
-                                        <FiTrash2 aria-hidden='true' />
+                                        <Trash2 size={14} strokeWidth={1.6} aria-hidden='true' />
                                     </button>
                                 </div>
                             </div>
@@ -160,7 +160,7 @@ function BulletEditor({
 
             <button type='button' className={ADD_BUTTON} disabled={bullets.length >= max}
                 onClick={() => addAfter(bullets[bullets.length - 1]?.id)}>
-                <FiPlus aria-hidden='true' /> Add {itemName}
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add {itemName}
             </button>
         </div>
     )

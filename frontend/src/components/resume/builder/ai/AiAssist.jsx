@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { FiZap } from 'react-icons/fi'
 import { costLabel } from '../../../../hooks/usePricing'
+import { BUTTON } from '../styles.js'
 import SuggestionOptions from './SuggestionOptions.jsx'
+import { ALERT, LINK } from '../styles.js'
 
 /** Matches the resume service: rewriting needs real text to work from. */
 const MIN_ASSIST_CHARS = 20
@@ -20,28 +21,27 @@ function AiAssist({ assist, assistKey, section, text, context, targetRole, cost,
     const verb = section === 'summary' && !text.trim() ? 'Write with AI' : 'Improve with AI'
 
     return (
-        <div className='flex flex-col gap-2'>
-            <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-col gap-[var(--space-2)]'>
+            <div className='flex flex-wrap items-center gap-[var(--space-2)]'>
                 <button
                     type='button'
                     onClick={() => assist.run(assistKey, { section, text, targetRole, context })}
                     disabled={!ready || busy}
-                    className='inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-violet-300 bg-violet-50 px-3 text-sm font-semibold text-violet-800 transition hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9'
+                    className={BUTTON}
                 >
-                    <FiZap size={13} aria-hidden='true' />
                     {busy ? 'Thinking…' : `${verb}${costLabel(cost)}`}
                 </button>
                 {!ready && (
-                    <span className='text-xs text-black/50'>
+                    <span className='text-[12px] text-[var(--text-55)]'>
                         {section === 'summary' ? 'Add your skills or experience first.' : 'Write a sentence or two first.'}
                     </span>
                 )}
             </div>
 
             {error && (
-                <p role='alert' className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700'>
+                <p role='alert' className={ALERT}>
                     {error.message}
-                    {error.needsCoins && <> <Link to='/billing' className='font-semibold underline'>Buy coins</Link></>}
+                    {error.needsCoins && <> <Link to='/billing' className={LINK}>Buy coins</Link></>}
                 </p>
             )}
 

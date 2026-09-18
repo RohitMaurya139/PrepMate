@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { FiLayers, FiPlus } from 'react-icons/fi'
+import { Layers, Plus } from 'lucide-react'
 import { newId } from '../../model/ids.js'
 import { updateAt } from '../../model/paths.js'
 import { CAPS } from '../../model/schema.js'
@@ -63,11 +63,11 @@ function SkillsForm({ resume, update, undo }) {
             <div className='flex flex-col gap-2 sm:flex-row'>
                 <button type='button' className={ADD_BUTTON} disabled={resume.skillGroups.length >= CAPS.skillGroups}
                     onClick={() => actions.add({ label: resume.skillGroups.length ? '' : 'Languages', skills: [] })}>
-                    <FiPlus aria-hidden='true' /> Add skill group
+                    <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add skill group
                 </button>
                 {skills.length > 1 && (
                     <button type='button' className={`${BUTTON} shrink-0`} onClick={regroup}>
-                        <FiLayers aria-hidden='true' /> Sort into groups
+                        <Layers size={14} strokeWidth={1.6} aria-hidden='true' /> Sort into groups
                     </button>
                 )}
             </div>

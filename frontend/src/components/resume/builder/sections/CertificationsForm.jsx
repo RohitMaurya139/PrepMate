@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiPlus } from 'react-icons/fi'
+import { Plus } from 'lucide-react'
 import { safeHref } from '../../model/links.js'
 import { CAPS } from '../../model/schema.js'
 import { blankEntry } from '../../model/sections.js'
@@ -58,7 +58,7 @@ function CertificationsForm({ resume, update, undo }) {
 
             <button type='button' className={ADD_BUTTON} disabled={resume.certifications.length >= CAPS.entries}
                 onClick={() => actions.add(blankEntry('certifications'))}>
-                <FiPlus aria-hidden='true' /> Add certification
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add certification
             </button>
         </div>
     )

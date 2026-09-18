@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiPlus } from 'react-icons/fi'
+import { Plus } from 'lucide-react'
 import { projectLinks, safeHref } from '../../model/links.js'
 import { refKey, updateAt } from '../../model/paths.js'
 import { CAPS } from '../../model/schema.js'
@@ -101,7 +101,7 @@ function ProjectsForm({ resume, update, undo, assist, assistCost, bulletCost }) 
 
             <button type='button' className={ADD_BUTTON} disabled={resume.projects.length >= CAPS.entries}
                 onClick={() => actions.add(BLANK)}>
-                <FiPlus aria-hidden='true' /> Add project
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add project
             </button>
         </div>
     )

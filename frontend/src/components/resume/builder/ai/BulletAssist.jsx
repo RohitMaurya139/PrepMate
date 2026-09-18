@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiAlertCircle, FiAlertTriangle, FiZap } from 'react-icons/fi'
+import { AlertCircle } from 'lucide-react'
 import { costLabel } from '../../../../hooks/usePricing'
 import { lintBullet } from '../../model/lint.js'
 import { refKey } from '../../model/paths.js'
+import { GHOST_BUTTON, PRIMARY_BUTTON } from '../styles.js'
 import SuggestionOptions from './SuggestionOptions.jsx'
+import { ALERT, LINK } from '../styles.js'
 
 /** Matches the resume service: a rewrite needs a few words to work from. */
 const MIN_CHARS = 10
@@ -15,8 +17,7 @@ const MODES = [
     ['impact', 'Add impact'],
 ]
 
-const MODE_BUTTON =
-    'inline-flex min-h-11 items-center rounded-lg border border-violet-300 bg-violet-50 px-2.5 text-xs font-semibold text-violet-800 transition hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 sm:min-h-8'
+const MODE_BUTTON = `${GHOST_BUTTON} !border-[var(--color-divider)] !px-[var(--space-2)] !text-[12px]`
 
 /**
  * Under one bullet: its most important writing check, and AI rewrites in
@@ -58,21 +59,18 @@ function BulletAssist({ assist, target, index, text, targetRole, context, cost, 
     if (!finding && !ready && !suggestion && !error && !busy) return null
 
     return (
-        <div className='ml-4 flex flex-col gap-2'>
-            <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'>
+        <div className='ml-[18px] flex flex-col gap-[var(--space-2)]'>
+            <div className='flex flex-wrap items-center justify-between gap-x-[var(--space-2)] gap-y-[4px]'>
                 {finding ? (
-                    <p className={`flex min-w-0 items-start gap-1.5 text-xs leading-5 ${finding.severity === 'error' ? 'text-red-700' : 'text-amber-800'}`}>
-                        {finding.severity === 'error'
-                            ? <FiAlertCircle aria-hidden='true' className='mt-0.5 shrink-0' />
-                            : <FiAlertTriangle aria-hidden='true' className='mt-0.5 shrink-0' />}
+                    <p className='m-0 flex min-w-0 items-start gap-[6px] text-[11px] leading-[1.5] text-[var(--color-accent-800)]'>
+                        <AlertCircle size={14} strokeWidth={1.6} aria-hidden='true' className='mt-[1px] shrink-0' />
                         {finding.message}
                     </p>
                 ) : <span />}
 
                 {ready && !choosing && (
                     <button ref={bindFocus('toggle')} type='button' onClick={open} disabled={busy}
-                        className='inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:cursor-wait disabled:opacity-60 sm:min-h-8'>
-                        <FiZap aria-hidden='true' />
+                        className={`${finding ? PRIMARY_BUTTON : GHOST_BUTTON} !min-h-[28px] !py-[2px] !text-[11px] max-sm:!min-h-11`}>
                         {busy ? 'Rewriting…' : 'Rewrite'}
                         <span className='sr-only'> bullet {index + 1} with AI</span>
                     </button>
@@ -80,7 +78,7 @@ function BulletAssist({ assist, target, index, text, targetRole, context, cost, 
             </div>
 
             {choosing && (
-                <div role='group' aria-label={`Rewrite bullet ${index + 1}`} className='flex flex-wrap items-center gap-2'>
+                <div role='group' aria-label={`Rewrite bullet ${index + 1}`} className='flex flex-wrap items-center gap-[var(--space-2)]'>
                     {MODES.map(([mode, label], position) => (
                         <button key={mode} ref={position === 0 ? bindFocus('modes') : undefined} type='button'
                             onClick={() => run(mode)} className={MODE_BUTTON}>
@@ -88,16 +86,16 @@ function BulletAssist({ assist, target, index, text, targetRole, context, cost, 
                         </button>
                     ))}
                     <button type='button' onClick={cancel}
-                        className='min-h-11 rounded-lg px-2.5 text-xs text-black/60 transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 sm:min-h-8'>
+                        className={`${GHOST_BUTTON} !text-[12px] !text-[var(--text-60)]`}>
                         Cancel
                     </button>
                 </div>
             )}
 
             {error && (
-                <p role='alert' className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700'>
+                <p role='alert' className={ALERT}>
                     {error.message}
-                    {error.needsCoins && <> <Link to='/billing' className='font-semibold underline'>Buy coins</Link></>}
+                    {error.needsCoins && <> <Link to='/billing' className={LINK}>Buy coins</Link></>}
                 </p>
             )}
 

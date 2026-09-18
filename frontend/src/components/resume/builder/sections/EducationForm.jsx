@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { FiPlus } from 'react-icons/fi'
+import { Plus } from 'lucide-react'
 import { CAPS } from '../../model/schema.js'
 import EmptyState from '../fields/EmptyState.jsx'
 import EntryCard from '../fields/EntryCard.jsx'
@@ -66,7 +66,7 @@ function EducationForm({ resume, update, undo }) {
 
             <button type='button' className={ADD_BUTTON} disabled={resume.education.length >= CAPS.entries}
                 onClick={() => actions.add(BLANK)}>
-                <FiPlus aria-hidden='true' /> Add education
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add education
             </button>
         </div>
     )

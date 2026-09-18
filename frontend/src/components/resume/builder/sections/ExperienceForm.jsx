@@ -1,4 +1,4 @@
-import { FiPlus } from 'react-icons/fi'
+import { Plus } from 'lucide-react'
 import { refKey, updateAt } from '../../model/paths.js'
 import { CAPS } from '../../model/schema.js'
 import AiAssist from '../ai/AiAssist.jsx'
@@ -89,7 +89,7 @@ function ExperienceForm({ resume, update, undo, assist, assistCost, bulletCost }
 
             <button type='button' className={ADD_BUTTON} disabled={resume.experience.length >= CAPS.entries}
                 onClick={() => actions.add(BLANK)}>
-                <FiPlus aria-hidden='true' /> Add experience
+                <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add experience
             </button>
         </div>
     )

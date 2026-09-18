@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { FiX } from 'react-icons/fi'
+import { X } from 'lucide-react'
 import { CAPS } from '../../model/schema.js'
 import { suggestSkills } from '../../model/skillCatalog.js'
 import { HINT, LABEL } from '../styles.js'
@@ -64,17 +64,17 @@ function SkillChips({ label, skills, allSkills, onChange }) {
     }
 
     return (
-        <div className='relative flex min-w-0 flex-col gap-1.5'>
+        <div className='relative flex min-w-0 flex-col gap-[6px]'>
             <label htmlFor={`${id}-input`} className={LABEL}>{label}</label>
 
-            <div className='flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-black/20 bg-white px-2 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors focus-within:border-black/70 focus-within:ring-2 focus-within:ring-black/10'>
+            <div className='flex min-h-11 flex-wrap items-center gap-[6px] rounded-[4px] border border-[var(--color-divider)] px-[var(--space-2)] py-[6px] hover:border-[color-mix(in_srgb,var(--color-text)_45%,transparent)] focus-within:border-[var(--color-accent)]'>
                 {skills.map((skill) => (
-                    <span key={skill} className='inline-flex items-center gap-0.5 rounded-md bg-black/[0.06] py-0.5 pl-2 pr-0.5 text-sm text-[#0A0A0A]'>
+                    <span key={skill} className='inline-flex items-center gap-[2px] rounded-[2px] border border-[var(--color-divider)] py-[1px] pl-[7px] pr-[2px] text-[13px]'>
                         {skill}
                         <button type='button' onClick={() => onChange((list) => list.filter((item) => item !== skill))}
                             aria-label={`Remove ${skill}`}
-                            className='inline-flex h-8 w-8 items-center justify-center rounded text-black/45 transition hover:bg-black/10 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 sm:h-6 sm:w-6'>
-                            <FiX size={13} aria-hidden='true' />
+                            className='inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] text-[var(--text-55)] hover:bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)] hover:text-[var(--color-text)] sm:h-6 sm:w-6'>
+                            <X strokeWidth={1.6} size={13} aria-hidden='true' />
                         </button>
                     </span>
                 ))}
@@ -99,13 +99,13 @@ function SkillChips({ label, skills, allSkills, onChange }) {
                         if (query.trim()) add(query)
                         setOpen(false)
                     }}
-                    className='min-h-9 min-w-32 flex-1 bg-transparent px-1 text-base text-[#0A0A0A] outline-none placeholder:text-black/35 sm:min-h-7 sm:text-sm'
+                    className='min-h-9 min-w-32 flex-1 bg-transparent px-[4px] text-base text-[var(--color-text)] caret-[var(--color-accent)] outline-none placeholder:text-[var(--text-50)] sm:min-h-7 sm:text-[14px]'
                 />
             </div>
 
             {suggestions.length > 0 && (
                 <ul id={`${id}-list`} role='listbox' aria-label={`${label} suggestions`}
-                    className='absolute left-0 right-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-black/10 bg-white py-1 shadow-lg'>
+                    className='absolute left-0 right-0 top-full z-10 m-0 mt-[4px] list-none overflow-hidden rounded-[4px] border border-[var(--color-divider)] bg-[var(--color-paper)] p-0 py-[4px] shadow-[var(--shadow-md)]'>
                     {suggestions.map((skill, index) => (
                         <li
                             key={skill}
@@ -116,7 +116,7 @@ function SkillChips({ label, skills, allSkills, onChange }) {
                                 event.preventDefault()
                                 add(skill)
                             }}
-                            className={`cursor-pointer px-3 py-2 text-sm ${index === activeOption ? 'bg-black text-white' : 'text-black/80 hover:bg-black/5'}`}
+                            className={`cursor-pointer px-[var(--space-3)] py-[var(--space-2)] text-[14px] ${index === activeOption ? 'bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[var(--color-accent-800)] shadow-[inset_2px_0_0_var(--color-accent)]' : 'hover:bg-[var(--surface-55)]'}`}
                         >
                             {skill}
                         </li>

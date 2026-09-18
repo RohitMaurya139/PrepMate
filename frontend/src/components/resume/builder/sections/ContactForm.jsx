@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiPlus, FiTrash2 } from 'react-icons/fi'
+import { Plus, Trash2 } from 'lucide-react'
 import { newId } from '../../model/ids.js'
 import { CAPS } from '../../model/schema.js'
 import { contactIssues } from '../../model/validation.js'
@@ -57,7 +57,7 @@ function ContactForm({ resume, update, undo }) {
 
             <div className='flex flex-col gap-3'>
                 <div>
-                    <h3 className='text-xs font-semibold text-black/70'>Other links</h3>
+                    <h3 className='m-0 text-[11px] font-normal uppercase tracking-[0.08em] text-[var(--text-65)]'>Other links</h3>
                     <p className={HINT}>A portfolio, LeetCode, Codeforces or Kaggle profile. Up to {CAPS.extraLinks}.</p>
                 </div>
 
@@ -70,14 +70,14 @@ function ContactForm({ resume, update, undo }) {
                             issue={issueFor(`link:${link.id}`, issues.links?.[link.id])} placeholder='priya.dev' />
                         <button type='button' onClick={() => removeLink(link, index)} className={`${ICON_BUTTON} self-end sm:mb-1`}
                             aria-label={`Remove link ${index + 1}`} title='Remove'>
-                            <FiTrash2 aria-hidden='true' />
+                            <Trash2 size={14} strokeWidth={1.6} aria-hidden='true' />
                         </button>
                     </div>
                 ))}
 
                 <button type='button' className={ADD_BUTTON} disabled={contact.links.length >= CAPS.extraLinks}
                     onClick={() => setLinks((links) => [...links, { id: newId(), label: '', url: '' }])}>
-                    <FiPlus aria-hidden='true' /> Add a link
+                    <Plus size={14} strokeWidth={1.6} aria-hidden='true' /> Add a link
                 </button>
             </div>
         </div>
