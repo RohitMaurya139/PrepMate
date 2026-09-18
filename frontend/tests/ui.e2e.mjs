@@ -221,7 +221,7 @@ const createSession = () => {
 /* -------------------------------------------------------------------- main */
 
 const main = async () => {
-  console.log("\n\x1b[1mFresherAI UI tests\x1b[0m");
+  console.log("\n\x1b[1mPrepMate UI tests\x1b[0m");
   console.log(`App: ${APP}   API: ${API}\n`);
 
   await preflight();
@@ -288,8 +288,8 @@ const runAnonymousTests = async (page) => {
   await page.goto(APP, { waitUntil: "networkidle" });
 
   await test("landing page renders", async () => {
-    await page.waitForSelector("text=FresherAI", { timeout: 10000 });
-    assert((await page.title()).startsWith("FresherAI"), `unexpected document title: ${await page.title()}`);
+    await page.waitForSelector("text=PrepMate", { timeout: 10000 });
+    assert((await page.title()).startsWith("PrepMate"), `unexpected document title: ${await page.title()}`);
 
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     assert(description && description.length > 50, "the page needs a meta description");

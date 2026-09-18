@@ -1,4 +1,4 @@
-# FresherAI
+# PrepMate
 
 AI interview preparation: keep up to five resumes, get them ATS-scored, match any
 of them against a job description (after a free keyword check), run a voice-driven

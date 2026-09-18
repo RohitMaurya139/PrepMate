@@ -368,7 +368,7 @@ const startYoutubeStub = async () => {
 const cleanup = [];
 
 const main = async () => {
-  console.log("\n\x1b[1mFresherAI end-to-end tests\x1b[0m");
+  console.log("\n\x1b[1mPrepMate end-to-end tests\x1b[0m");
   console.log(SMOKE_ONLY ? "Mode: smoke (LLM-backed tests skipped)" : "Mode: full");
 
   if (!process.env.MONGODB_URL) {

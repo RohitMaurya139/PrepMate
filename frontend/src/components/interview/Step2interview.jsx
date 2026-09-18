@@ -580,9 +580,9 @@ function Step2interview({ interviewData, user }) {
             aria-hidden="true"
             className='grid h-[26px] w-[26px] place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display text-[15px] leading-none text-[var(--color-accent-300)]'
           >
-            F
+            P
           </span>
-          <span className='font-display text-[16px] font-semibold tracking-[-0.01em]'>FresherAI</span>
+          <span className='font-display text-[16px] font-semibold tracking-[-0.01em]'>PrepMate</span>
         </div>
 
         <span className='h-5 w-px bg-[rgba(243,242,242,0.18)] max-md:hidden' aria-hidden="true" />

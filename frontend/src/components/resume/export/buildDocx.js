@@ -140,7 +140,7 @@ export const buildDocx = async (resume) => {
   const name = resume.contact.name.trim();
 
   const document = new Document({
-    creator: "FresherAI",
+    creator: "PrepMate",
     title: name ? `${name} Resume` : "Resume",
     styles: {
       default: {

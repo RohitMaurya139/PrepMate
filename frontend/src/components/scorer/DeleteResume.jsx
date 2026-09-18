@@ -35,7 +35,7 @@ function DeleteResume({ onDelete, onDeleted }) {
         <section aria-labelledby={headingId} className='mt-[var(--space-8)] border-t border-[var(--color-divider)] pt-[var(--space-4)]'>
             <h2 id={headingId} className='m-0 font-display text-[17px] font-semibold'>This resume's data</h2>
             <p className='m-0 mt-[var(--space-1)] max-w-[60ch] text-[14px] leading-[1.7] text-[var(--text-70)]'>
-                FresherAI keeps this resume's text and reports so interviews, roadmaps and JD Match can use them.
+                PrepMate keeps this resume's text and reports so interviews, roadmaps and JD Match can use them.
                 Deleting removes this resume and its reports. Your other resumes and past job matches stay.
             </p>
 

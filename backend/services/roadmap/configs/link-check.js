@@ -18,7 +18,7 @@ import { createSafeLookup, isHomepageBounce, unsafeReason, verdictForStatus } fr
 
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 5_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; FresherAI link check)";
+const USER_AGENT = "Mozilla/5.0 (compatible; PrepMate link check)";
 
 const DAY_SECONDS = 24 * 60 * 60;
 const CACHE_TTL_SECONDS = { ok: 7 * DAY_SECONDS, unsafe: 7 * DAY_SECONDS, broken: DAY_SECONDS };

@@ -30,7 +30,7 @@ function Logo({ size = 26 }) {
             style={{ width: size, height: size }}
             className='grid shrink-0 place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display text-[15px] leading-none text-[var(--color-accent-300)]'
         >
-            F
+            P
         </span>
     )
 }
@@ -176,7 +176,7 @@ function Home({ setUser }) {
             <header className='sticky top-0 z-10 border-b border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text)]'>
                 <div className='mx-auto flex max-w-[1180px] items-center gap-[var(--space-4)] px-[var(--space-3)] py-[var(--space-3)] md:px-[var(--space-6)]'>
                     <Logo />
-                    <span className='flex-1 font-display text-[17px] font-semibold tracking-[-0.01em]'>FresherAI</span>
+                    <span className='flex-1 font-display text-[17px] font-semibold tracking-[-0.01em]'>PrepMate</span>
                     <nav aria-label="On this page" className='hidden gap-[var(--space-5)] sm:flex'>
                         <a href="#how" className={INK_LINK}>How it works</a>
                         <a href="#tools" className={INK_LINK}>Tools</a>
@@ -333,7 +333,7 @@ function Home({ setUser }) {
                         aria-hidden="true"
                         className='pointer-events-none absolute bottom-[-40px] left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[110px] leading-none text-[var(--color-accent)] opacity-[0.07] md:text-[220px]'
                     >
-                        FresherAI
+                        PrepMate
                     </span>
 
                     <div className='relative mx-auto max-w-[720px] px-[var(--space-4)] py-[var(--space-12)] text-center md:py-[92px]'>
@@ -358,9 +358,9 @@ function Home({ setUser }) {
             <footer className='border-t border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text-55)]'>
                 <div className='mx-auto flex max-w-[1180px] flex-wrap items-center gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-5)] text-[12px] md:px-[var(--space-6)]'>
                     <Logo size={20} />
-                    <span>FresherAI</span>
+                    <span>PrepMate</span>
                     <span className='flex-1' />
-                    <span>© {new Date().getFullYear()} Fresher.AI · All rights reserved</span>
+                    <span>© {new Date().getFullYear()} PrepMate · All rights reserved</span>
                 </div>
             </footer>
 

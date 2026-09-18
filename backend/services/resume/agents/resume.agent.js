@@ -83,7 +83,7 @@ export const EVALUATION_SCHEMA = {
 /* --------------------------------------------------------------- prompts */
 
 const PROFILE_PROMPT = `
-You read resumes into structured data for FresherAI, an Indian platform for fresher and entry-level candidates.
+You read resumes into structured data for PrepMate, an Indian platform for fresher and entry-level candidates.
 
 ${UNTRUSTED_RULE}
 

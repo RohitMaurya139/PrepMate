@@ -62,7 +62,7 @@ const loadRazorpay = () => {
     return razorpayLoading
 }
 
-/** What the sign-up grant stands for: the parts of FresherAI that never cost a coin. */
+/** What the sign-up grant stands for: the parts of PrepMate that never cost a coin. */
 const FREE_FEATURES = [
     "The resume builder, with PDF and Word downloads",
     "Five saved resumes",
@@ -197,7 +197,7 @@ function Billing({ user, setUser, onSignOut }) {
                 key: import.meta.env.VITE_RAZORPAY_KEY_ID,
                 amount: result.data.order.amount,
                 currency: result.data.order.currency,
-                name: "FresherAI",
+                name: "PrepMate",
                 description: `${plan.title} - ${plan.coins} Interview Coins`,
                 order_id: result.data.order.id,
 

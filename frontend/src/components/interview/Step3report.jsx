@@ -121,7 +121,7 @@ function Step3report({ report, standing = "" }) {
      * the resume stylesheet. The report never came out. This keeps the app's
      * styles and prints the ink band as it is on screen.
      */
-    const print = useReactToPrint({ contentRef: reportRef, documentTitle: `FresherAI interview report - ${report.role}` })
+    const print = useReactToPrint({ contentRef: reportRef, documentTitle: `PrepMate interview report - ${report.role}` })
 
     const questions = report.questions ?? []
     const hidden = questions.length - VISIBLE_ANSWERS

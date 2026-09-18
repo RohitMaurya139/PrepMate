@@ -75,11 +75,11 @@ function LoginModel({ onClose, setUser }) {
                 <span
                     aria-hidden="true"
                     className='grid h-[26px] w-[26px] place-items-center rounded-[2px] border border-[var(--color-accent)] font-display text-[15px] leading-none text-[var(--color-accent-700)]'>
-                    F
+                    P
                 </span>
 
                 <h2 id="login-dialog-title" className='m-0 font-display text-[22px] font-semibold'>
-                    Sign in to FresherAI
+                    Sign in to PrepMate
                 </h2>
                 <p className='m-0 text-[14px] leading-[1.7] text-[var(--text-70)]'>
                     One account for the scorer, the builder, interviews and your roadmap.

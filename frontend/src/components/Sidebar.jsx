@@ -253,11 +253,11 @@ function Sidebar({ user, onNewInterview, onLogout, variant = "rail", sidebarOpen
                             title="Expand sidebar"
                             className={`${LOGO_SQUARE} h-7 w-7 cursor-pointer text-[16px]`}
                         >
-                            F
+                            P
                         </button>
                     ) : (
-                        <Link to="/dashboard" aria-label="FresherAI" className={`${LOGO_SQUARE} h-7 w-7 text-[16px]`}>
-                            F
+                        <Link to="/dashboard" aria-label="PrepMate" className={`${LOGO_SQUARE} h-7 w-7 text-[16px]`}>
+                            P
                         </Link>
                     )}
 
@@ -302,9 +302,9 @@ function Sidebar({ user, onNewInterview, onLogout, variant = "rail", sidebarOpen
             >
                 <div className="flex shrink-0 items-center gap-[var(--space-2)] border-b border-[rgba(243,242,242,0.12)] p-[var(--space-4)]">
                     <span className={`${LOGO_SQUARE} h-[26px] w-[26px] text-[15px]`} aria-hidden="true">
-                        F
+                        P
                     </span>
-                    <span className="flex-1 font-display text-[16px] font-semibold tracking-[-0.01em]">FresherAI</span>
+                    <span className="flex-1 font-display text-[16px] font-semibold tracking-[-0.01em]">PrepMate</span>
                     <button
                         type="button"
                         onClick={() => setSidebarOpen?.(false)}

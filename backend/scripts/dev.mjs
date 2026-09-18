@@ -16,7 +16,7 @@ loadBackendEnv();
 const stack = await startStack();
 
 console.log("\n───────────────────────────────────────────────");
-console.log("  FresherAI backend is running");
+console.log("  PrepMate backend is running");
 console.log(`  Gateway:  ${stack.gatewayUrl}`);
 console.log(`  Health:   ${stack.gatewayUrl}/health`);
 

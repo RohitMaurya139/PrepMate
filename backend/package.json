@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "FresherAI backend: API gateway plus auth, resume, interview, roadmap and billing services.",
+  "description": "PrepMate backend: API gateway plus auth, resume, interview, roadmap and billing services.",
   "license": "ISC",
   "author": "",
   "type": "module",
