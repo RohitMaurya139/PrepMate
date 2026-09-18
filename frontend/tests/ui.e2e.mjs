@@ -389,9 +389,8 @@ const runDashboardTests = async (page) => {
   });
 
   await test("the coin balance is shown", async () => {
-    await page.waitForSelector("text=Interview Coins", { timeout: 10000 });
-    const body = await page.locator("body").innerText();
-    assert(/\b500\b/.test(body), "expected the seeded balance of 500 coins");
+    // The balance lives in the sidebar's account button now; the dashboard's coin card is gone.
+    await page.getByRole("button", { name: /^Account.*\b500 coins$/ }).first().waitFor({ timeout: 10000 });
   });
 
   await test("icon-only controls have accessible names", async () => {
@@ -1242,11 +1241,11 @@ const runBillingTests = async (page) => {
     await page.waitForSelector("text=Free", { timeout: 5000 });
 
     const body = await page.locator("body").innerText();
-    assert(body.includes("300 Interview Coins"), "the starter plan is missing its coin count");
+    assert(body.includes("300 coins") && body.includes("₹199"), "the starter plan is missing its coins or price");
   });
 
   await test("the free plan button is disabled", async () => {
-    const claimed = page.locator("button:has-text('Claimed Coins')");
+    const claimed = page.locator("button:has-text('Already claimed')");
     assert(await claimed.isDisabled(), "the free plan should not be purchasable");
   });
 
@@ -1257,7 +1256,7 @@ const runBillingTests = async (page) => {
   });
 
   await test("starting checkout loads the payment script on demand", async () => {
-    await page.locator("button:has-text('Buy Now')").click();
+    await page.locator("button:has-text('Buy 300 coins')").click();
 
     await page.waitForFunction(() => typeof window.Razorpay === "function", { timeout: 20000 });
 
