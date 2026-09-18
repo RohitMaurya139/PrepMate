@@ -1,74 +1,81 @@
-import { motion } from "motion/react";
-import { FiCheckCircle, FiClock, FiMap, FiTarget, FiX } from 'react-icons/fi';
-import ModuleCard from './ModuleCard';
+import { formatLongDay } from '../scorer/reportView'
+import { button } from '../controls'
+import ModuleCard from './ModuleCard'
 
-function RoadmapResult({ roadmap, onClear }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}>
+/**
+ * The paragraph above the modules, built from what the roadmap actually
+ * carries. The design's intro spoke of "where your last interview lost marks"
+ * and a job description's gaps — but the generator is only given the role, the
+ * package and, when switched on, the analysed resume. So this says what is true.
+ */
+const introFor = (roadmap) => {
+    const count = roadmap.modules?.length ?? 0
+    const parts = [`${count} module${count === 1 ? "" : "s"} over ${roadmap.duration}`]
 
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className='relative overflow-hidden bg-[#000000]/90 backdrop-blur-2xl border border-white/10 rounded-2xl p-5 mb-5 shadow-[0_8px_32px_rgba(0,0,0,0.22)]'>
-        <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none' />
+    if (roadmap.level) parts.push(`starting at ${roadmap.level.toLowerCase()} level`)
 
-        <div className='relative flex items-start justify-between mb-4'>
-          <div>
-            <p className='text-xs text-white/35 tracking-widest uppercase mb-1'>Your Roadmap</p>
-            <h2 className='text-xl font-bold text-white'>{roadmap.title}</h2>
-            <p className='text-sm text-white/45 mt-0.5'>
-              {roadmap.role && <>{roadmap.role} · </>}
-              Target: <span className="text-violet-400 font-medium">{roadmap.targetPackage}</span>
-              {roadmap.useResume && (
-                <span className='ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300'>Personalised</span>
-              )}
+    const lead = `${parts.join(", ")}, for ${roadmap.role || "the role you named"} at ${roadmap.targetPackage}.`
+    const personal = roadmap.useResume
+        ? " It was written from your analysed resume, so it skips what you already show and leans on what is missing."
+        : " It was written from the role alone; switch on your resume to have it skip what you already know."
+    // Only roadmaps with computed lengths were sized to this assumption.
+    const pace = Number.isFinite(roadmap.totalWeeks) ? " Durations assume about ten hours of study a week." : ""
+
+    return `${lead}${personal}${pace}`
+}
+
+function RoadmapResult({ roadmap, onGenerateAnother, onHistory, generateCost }) {
+    const generatedOn = formatLongDay(roadmap.createdAt)
+    const count = roadmap.modules?.length ?? 0
+
+    const chips = [
+        roadmap.duration,
+        `${count} module${count === 1 ? "" : "s"}`,
+        // The level says where the plan starts; the server derives it rather than trusting the model.
+        roadmap.level ? `Starts at ${roadmap.level.toLowerCase()}` : "",
+    ].filter(Boolean)
+
+    return (
+        <div>
+            <header className='flex flex-wrap items-end justify-between gap-[var(--space-5)] border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
+                <div className='min-w-0'>
+                    <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>
+                        Learning roadmap{generatedOn ? ` · generated ${generatedOn}` : ""}
+                    </p>
+                    <h1 className='m-0 mb-[var(--space-2)] font-display text-[28px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[34px]'>
+                        {roadmap.role || roadmap.title}, {roadmap.targetPackage}
+                    </h1>
+                    <p className='m-0 flex flex-wrap gap-[var(--space-2)] text-[11px] uppercase tracking-[0.06em]'>
+                        {chips.map((chip) => (
+                            <span key={chip} className='tnum rounded-[2px] border border-[var(--color-divider)] px-[7px] py-[2px] text-[var(--text-70)]'>{chip}</span>
+                        ))}
+                        {roadmap.useResume && (
+                            <span className='rounded-[2px] border border-[var(--color-accent)] px-[7px] py-[2px] text-[var(--color-accent-700)]'>Built from your resume</span>
+                        )}
+                    </p>
+                </div>
+
+                <div className='flex flex-wrap gap-[var(--space-2)]'>
+                    <button type="button" onClick={onGenerateAnother} className={button("secondary", "sm")}>
+                        Generate another{generateCost}
+                    </button>
+                    <button type="button" onClick={onHistory} className={`${button("secondary", "sm")} lg:hidden`}>
+                        History
+                    </button>
+                </div>
+            </header>
+
+            <p className='m-0 mt-[var(--space-5)] max-w-[66ch] text-[15px] leading-[1.8] hyphens-auto sm:text-justify'>
+                {introFor(roadmap)}
             </p>
-          </div>
-          <button type="button" onClick={onClear} aria-label="Clear roadmap" title="Clear" className='text-white/30 hover:text-white/70 transition-colors mt-0.5'>
-            <FiX size={16} aria-hidden="true" />
-          </button>
+
+            <ol className='m-0 mt-[var(--space-5)] list-none border-t border-[var(--color-divider)] p-0'>
+                {roadmap.modules.map((mod, index) => (
+                    <ModuleCard key={`${index}-${mod.title}`} mod={mod} index={index} />
+                ))}
+            </ol>
         </div>
-
-        <div className='relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3'>
-          {[
-            // The level says where the plan starts; the server derives it rather than trusting the model.
-            { icon: FiTarget, label: "Starts at", value: roadmap.level },
-            { icon: FiClock, label: "Duration", value: roadmap.duration },
-            { icon: FiCheckCircle, label: "Modules", value: `${roadmap.modules.length} topics` },
-          ].map(({ icon: Icon, label, value }) => (
-            <div key={label} className='rounded-xl p-3 bg-white/5 border border-white/8'>
-              <div className='flex items-center gap-1.5 mb-1'>
-                <Icon size={11} className="text-white/30" aria-hidden="true" />
-                <span className='text-xs text-white/30'>{label}</span>
-              </div>
-              <p className='text-sm font-semibold text-white'>{value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Only roadmaps with computed lengths were sized to this assumption. */}
-        {Number.isFinite(roadmap.totalWeeks) && (
-          <p className='relative mt-3 text-[11px] text-white/35'>Durations assume about 10 hours of study a week.</p>
-        )}
-      </motion.div>
-
-      <div className='mb-4'>
-        <p className='text-xs text-black/40 font-semibold uppercase tracking-widest mb-3 flex items-center gap-2'>
-          <FiMap size={12} aria-hidden="true" /> Learning Modules
-        </p>
-        <div className='flex flex-col gap-2'>
-          {roadmap.modules.map((m, i) => (
-            <ModuleCard key={`${i}-${m.title}`} mod={m} index={i} />
-          ))}
-        </div>
-      </div>
-
-    </motion.div>
-  )
+    )
 }
 
 export default RoadmapResult

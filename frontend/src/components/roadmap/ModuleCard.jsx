@@ -1,114 +1,77 @@
-import { useId, useState } from 'react';
-import { AnimatePresence, motion } from "motion/react";
-import { FiBookOpen, FiChevronDown, FiChevronUp, FiClock, FiYoutube } from 'react-icons/fi';
+import { BookOpen, Video } from 'lucide-react'
+import { button } from '../controls'
 
-const difficultyColor = { Easy: "#34d399", Medium: "#a78bfa", Hard: "#f87171" };
+/**
+ * One module of the roadmap, as a ruled row: the numeral and its length, the
+ * title with its description and resources, and the difficulty as a chip.
+ *
+ * It was an accordion, with the description hidden behind a click; it is
+ * always open now. Difficulty used to be a colour (emerald, violet, red — the
+ * difficultyColor map); it is a ramp step plus the word.
+ */
+const DIFFICULTY_CHIP = {
+    Easy: "border-[var(--color-divider)] text-[var(--text-70)]",
+    Medium: "border-[var(--color-accent-400)] text-[var(--color-accent-800)]",
+    Hard: "border-[var(--color-accent-600)] text-[var(--color-accent-900)]",
+}
+
+/** "redis.io" from a documentation URL, so the button says where it goes. */
+const siteOf = (href) => {
+    try {
+        return new URL(href).hostname.replace(/^www\./, "")
+    } catch {
+        return ""
+    }
+}
 
 /**
  * A resource link. Renders nothing when the URL is missing -- an <a> with an
  * empty href navigates to the current page, which looked like the app
  * reloading itself when the model returned no link for a module.
  */
-function ResourceLink({ href, icon: Icon, label, className }) {
-    if (!href) return null;
+function ResourceLink({ href, Icon, label }) {
+    if (!href) return null
 
     return (
-        <motion.a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className={className}
-        >
-            <Icon size={12} aria-hidden="true" /> {label}
-        </motion.a>
-    );
+        <a href={href} target="_blank" rel="noopener noreferrer" className={button("secondary", "xs")}>
+            <Icon size={13} strokeWidth={1.6} aria-hidden="true" /> {label}
+        </a>
+    )
 }
 
 function ModuleCard({ mod, index }) {
-    const [open, setOpen] = useState(false);
-    const panelId = useId();
-    const hasResources = Boolean(mod.youtube || mod.article);
+    const hasResources = Boolean(mod.youtube || mod.article)
+    const site = siteOf(mod.article)
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.06, duration: 0.35 }}
-            whileHover={{ y: -2 }}
-            className='relative overflow-hidden bg-[#000000]/90 backdrop-blur-2xl border border-white/10 rounded-xl shadow-[0_4px_18px_rgba(0,0,0,0.2)] hover:border-white/20 transition-all'>
-            <div className='absolute inset-0 bg-gradient-to-br from-white/[0.07] via-transparent to-transparent pointer-events-none' />
+        <li className='grid grid-cols-[48px_minmax(0,1fr)] items-start gap-x-[var(--space-3)] gap-y-[var(--space-2)] border-b border-[var(--color-divider)] px-[var(--space-2)] py-[var(--space-4)] hover:bg-[color-mix(in_srgb,var(--color-surface)_45%,transparent)] sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:px-[var(--space-3)]'>
+            <div className='text-center'>
+                <p className='tnum m-0 font-display text-[24px] leading-none text-[var(--color-accent)]'>{String(index + 1).padStart(2, "0")}</p>
+                <p className='tnum m-0 mt-[6px] text-[11px] text-[var(--text-55)]'>{mod.duration}</p>
+            </div>
 
-            {/* A real button: the whole card used to be a clickable div that
-                keyboard and screen-reader users could not open. */}
-            <button
-                type="button"
-                onClick={() => setOpen(!open)}
-                aria-expanded={open}
-                aria-controls={panelId}
-                className='relative flex w-full items-center gap-3 p-4 text-left cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white/60'>
-                <span className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-sm font-bold bg-white/5 border border-white/10"
-                    style={{ color: difficultyColor[mod.difficulty] }}>{index + 1}</span>
-
-                <span className='flex-1 min-w-0'>
-                    <span className='block text-sm font-medium text-white truncate'>{mod.title}</span>
-                    <span className='flex items-center gap-1.5 mt-0.5'>
-                        <FiClock size={10} className="text-white/30" aria-hidden="true" />
-                        <span className='text-xs text-white/35'>{mod.duration}</span>
-                    </span>
-                </span>
-
-                <span className='flex items-center gap-2'>
-                    <span className="text-xs font-medium hidden sm:block" style={{ color: difficultyColor[mod.difficulty] }}>
-                        {mod.difficulty}
-                    </span>
-                    {open
-                        ? <FiChevronUp size={14} className="text-white/30" aria-hidden="true" />
-                        : <FiChevronDown size={14} className="text-white/30" aria-hidden="true" />
-                    }
-                </span>
-            </button>
-
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        id={panelId}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                        className='overflow-hidden'>
-                        <div className='relative px-4 pb-4 pt-0 border-t border-white/8'>
-
-                            <p className='text-xs text-white/45 mt-3 mb-3 leading-relaxed'>{mod.description}</p>
-
-                            <div className='flex gap-2 flex-wrap'>
-                                <ResourceLink
-                                    href={mod.youtube}
-                                    icon={FiYoutube}
-                                    label="Watch Tutorial"
-                                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-red-500/25 text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                                />
-
-                                <ResourceLink
-                                    href={mod.article}
-                                    icon={FiBookOpen}
-                                    label="Read Article"
-                                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/45 bg-white/5 hover:bg-white/10 transition-colors"
-                                />
-
-                                {!hasResources && (
-                                    <span className='text-xs text-white/30'>No linked resources for this module.</span>
-                                )}
-                            </div>
-
-                        </div>
-                    </motion.div>
+            <div className='min-w-0'>
+                <h3 className='m-0 mb-[6px] text-[19px] font-semibold leading-[1.3]'>{mod.title}</h3>
+                {mod.description && (
+                    <p className='m-0 mb-[var(--space-3)] max-w-[60ch] text-[14px] leading-[1.7] text-[var(--text-70)]'>{mod.description}</p>
                 )}
-            </AnimatePresence>
+                <div className='flex flex-wrap gap-[var(--space-2)]'>
+                    <ResourceLink href={mod.youtube} Icon={Video} label="Watch tutorial" />
+                    <ResourceLink href={mod.article} Icon={BookOpen} label={site ? `Read on ${site}` : "Read the documentation"} />
+                    {!hasResources && <span className='text-[12px] text-[var(--text-55)]'>No linked resources for this module.</span>}
+                </div>
+            </div>
 
-        </motion.div>
+            {mod.difficulty && (
+                <span
+                    className={`col-start-2 justify-self-start whitespace-nowrap rounded-[2px] border px-[7px] py-[2px] text-[10px] uppercase tracking-[0.1em] sm:col-start-auto sm:justify-self-end ${
+                        DIFFICULTY_CHIP[mod.difficulty] ?? DIFFICULTY_CHIP.Easy
+                    }`}
+                >
+                    {mod.difficulty}
+                </span>
+            )}
+        </li>
     )
 }
 
