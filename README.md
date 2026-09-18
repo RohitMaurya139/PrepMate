@@ -297,6 +297,27 @@ Secrets must never be committed. `.gitignore` covers `.env` files and
 
 ## Deploying to AWS
 
+### On a single EC2 instance (the current deployment)
+
+One `t3.small` running Amazon Linux 2023 serves everything with Docker Compose.
+[docs/deploy-ec2.md](docs/deploy-ec2.md) is the step-by-step guide (in
+Hinglish), from account setup to verifying the live site. The pieces:
+
+| File | Purpose |
+|---|---|
+| `backend/docker-compose.prod.yml` | Production layer over `docker-compose.yml`: restart policies, capped logs, Redis persistence (sessions survive restarts), two-minute stop grace for the AI services, and the `web` service |
+| `deploy/ec2/Caddyfile`, `deploy/ec2/web.Dockerfile` | Caddy serves the built frontend, gets and renews the HTTPS certificate, and proxies `/api` to the gateway, so the app and the API share one origin |
+| `deploy/ec2/bootstrap.sh` | First-boot host setup (EC2 user data): Docker, the compose and buildx plugins, git, 2 GB swap |
+| `deploy/ec2/fetch-env.sh` | Writes every `.env` file from SSM Parameter Store (`/prepmate/prod/<group>/<NAME>`) using the instance role |
+| `deploy/ec2/deploy.sh` | `git pull`, env files, one image build at a time, `up -d` |
+| `deploy/ec2/chromium-seccomp.json` | Docker's default seccomp profile with `clone`, `unshare` and `setns` allowed, so Chromium's PDF sandbox can start |
+
+No load balancer sits in front, so the ALB and Service Connect timeouts below
+don't apply. Caddy has no response timeout, and its upstream keep-alive (55s)
+is shorter than the gateway's (65s).
+
+### On ECS / behind a load balancer
+
 Each service has a multi-stage Dockerfile that pins `node:22-alpine`, installs
 with `npm ci --omit=dev`, runs as the unprivileged `node` user, and uses
 `dumb-init` so SIGTERM reaches the process. The resume service uses

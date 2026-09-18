@@ -1,0 +1,50 @@
+# PrepMate on one host: HTTPS, the frontend, and /api proxied to the gateway.
+#
+# DOMAIN comes from the environment (backend/docker-compose.prod.yml). Caddy
+# gets and renews the Let's Encrypt certificate itself; ports 80 and 443 must
+# be open to the internet for that.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+		# No Cross-Origin-Opener-Policy: same-origin would break the Google
+		# sign-in popup.
+	}
+
+	# The API. No response timeout here on purpose: AI routes run for up to two
+	# minutes, and the gateway enforces its own limit (LLM_PROXY_TIMEOUT_MS).
+	handle /api/* {
+		reverse_proxy gateway:8000 {
+			transport http {
+				# Shorter than the gateway's own keep-alive (65s,
+				# KEEP_ALIVE_TIMEOUT_MS), so Caddy never reuses a connection
+				# the gateway is closing -- that race answers random 502s.
+				keepalive 55s
+			}
+		}
+	}
+
+	# Build files have a content hash in their names: cache them for a year. A
+	# missing one stays a real 404 instead of becoming index.html, so a tab left
+	# open across a release reloads instead of failing with a MIME-type error.
+	handle /assets/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else is the single-page app. index.html must never be cached,
+	# or visitors keep loading the previous release.
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

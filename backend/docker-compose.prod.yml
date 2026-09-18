@@ -1,0 +1,114 @@
+# Production settings for one EC2 host, layered over docker-compose.yml:
+#
+#   cd backend
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# deploy/ec2/deploy.sh runs exactly that; docs/deploy-ec2.md walks through the
+# whole setup. No secrets live here: deploy/ec2/fetch-env.sh writes them from
+# SSM Parameter Store into each service's .env and into backend/.env, which
+# compose reads for the ${...} values below.
+#
+# Needs Docker Compose 2.24.4 or newer (for !reset).
+
+x-prod: &prod
+  restart: unless-stopped
+  # Docker keeps every log line forever by default; cap each container at 30 MB.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+# AI requests run for up to two minutes. Docker kills a stopping container after
+# 10 seconds by default, which would cut them off on every redeploy. Paid work
+# still cut short is refunded by auth's sweep.
+x-ai: &ai
+  <<: *prod
+  stop_grace_period: 2m
+
+services:
+  redis:
+    <<: *prod
+    # Sessions live only in Redis. Without persistence a restart or reboot
+    # signs every user out.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  auth:
+    <<: *prod
+    environment:
+      NODE_ENV: production
+      # The app and the API share one origin, so the session cookie is
+      # first-party and never needs SameSite=None.
+      COOKIE_SECURE: "true"
+      COOKIE_SAME_SITE: lax
+
+  resume:
+    <<: *ai
+    environment:
+      NODE_ENV: production
+      SHUTDOWN_TIMEOUT_MS: "110000"
+    # Docker's default seccomp profile blocks the user namespaces Chromium's
+    # sandbox needs for PDF downloads. This is that profile with only clone,
+    # unshare and setns opened up (see docs/deploy-ec2.md). fetch-env.sh writes
+    # its absolute path into backend/.env.
+    security_opt:
+      - seccomp=${CHROMIUM_SECCOMP_PROFILE:?Run deploy/ec2/fetch-env.sh first}
+
+  interview:
+    <<: *ai
+    environment:
+      NODE_ENV: production
+      SHUTDOWN_TIMEOUT_MS: "110000"
+
+  roadmap:
+    <<: *ai
+    environment:
+      NODE_ENV: production
+      SHUTDOWN_TIMEOUT_MS: "110000"
+
+  billing:
+    <<: *prod
+    environment:
+      NODE_ENV: production
+
+  gateway:
+    <<: *prod
+    # Only the web container is public; it proxies /api to the gateway.
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      # One proxy (Caddy) in front, so client IPs and HTTPS resolve correctly.
+      TRUST_PROXY_HOPS: "1"
+      FRONTEND_URL: https://${DOMAIN:?Run deploy/ec2/fetch-env.sh first}
+
+  # Caddy: HTTPS for DOMAIN (Let's Encrypt, renewed automatically), the built
+  # frontend, and /api proxied to the gateway. See deploy/ec2/Caddyfile.
+  web:
+    <<: *prod
+    build:
+      context: ..
+      dockerfile: deploy/ec2/web.Dockerfile
+      args:
+        # Copied into the JavaScript, so public values only.
+        VITE_BACKEND_URL: https://${DOMAIN:?Run deploy/ec2/fetch-env.sh first}
+        VITE_FIREBASE_APIKEY: ${VITE_FIREBASE_APIKEY:?Run deploy/ec2/fetch-env.sh first}
+        VITE_RAZORPAY_KEY_ID: ${VITE_RAZORPAY_KEY_ID:?Run deploy/ec2/fetch-env.sh first}
+    environment:
+      DOMAIN: ${DOMAIN:?Run deploy/ec2/fetch-env.sh first}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Certificates. Losing them means asking Let's Encrypt again, which is
+      # rate limited, so they live in a volume that survives rebuilds.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - gateway
+
+volumes:
+  redis-data:
+  caddy-data:
+  caddy-config:

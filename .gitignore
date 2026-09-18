@@ -39,4 +39,5 @@ design/design_handoff_fresherai_redesign/designs/
 
 # Temporary per-screen redesign verification (not part of the deliverable)
 frontend/screen-check.mjs
+frontend/targets-check.mjs
 frontend/tests/screenshots/check-*.png
