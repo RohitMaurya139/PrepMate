@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -25,5 +25,17 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    server: {
+      fs: {
+        // The public landing page shows the price list, but GET /api/billing/plans
+        // sits behind the gateway's session check. It imports backend/shared/pricing.js
+        // instead — the dependency-free module the server charges from — so the two
+        // can never disagree. Only that folder is added to what the dev server may read.
+        allow: [
+          searchForWorkspaceRoot(fileURLToPath(new URL('.', import.meta.url))),
+          fileURLToPath(new URL('../backend/shared', import.meta.url)),
+        ],
+      },
+    },
   }
 })

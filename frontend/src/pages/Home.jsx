@@ -1,196 +1,370 @@
-import { motion } from "motion/react"
-import { GiArtificialHive } from "react-icons/gi";
-import { FaArrowRight } from "react-icons/fa6";
-import LoginModel from '../components/LoginModel';
-import { useState } from 'react';
-import dashboard from "../assets/image.png"
-import { FiMic, FiFileText, FiBarChart2, FiMap } from "react-icons/fi";
+import { useState } from 'react'
+import { ArrowRight, FileText, Layers, Mic, Star, Target } from 'lucide-react'
+
+import LoginModel from '../components/LoginModel'
+import { priceTables, toolPrices } from '../components/landing/landingPrices'
+import { MAX_RESUMES } from '../components/resumeLibrary/libraryFormat'
+import femaleVideo from '../assets/female-ai.mp4'
+
+/**
+ * The public landing page, on the redesign's editorial system: ink for the
+ * header, the hero and the sign-in close; paper for the long-form middle.
+ *
+ * The hero's screenshot (a blurred image.png) is replaced by a live miniature of
+ * the interview room. Every price is read from backend/shared/pricing.js — see
+ * landingPrices.js — and every claim about how the product behaves was checked
+ * against the code; several lines in the design's copy were not true and are
+ * rewritten below where they occur.
+ */
+
+const INK_LINK = 'text-[13px] text-[rgba(243,242,242,0.7)] no-underline hover:text-[var(--color-accent-200)]'
+const INK_BUTTON =
+    'inline-flex cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[4px] border border-[var(--color-accent-500)] font-display font-semibold text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)]'
+const SECTION_HEAD = 'mb-[var(--space-8)] flex items-baseline gap-[var(--space-4)]'
+const SECTION_TITLE = 'm-0 min-w-0 font-display text-[26px] font-semibold sm:whitespace-nowrap sm:text-[32px]'
+
+function Logo({ size = 26 }) {
+    return (
+        <span
+            aria-hidden="true"
+            style={{ width: size, height: size }}
+            className='grid shrink-0 place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display text-[15px] leading-none text-[var(--color-accent-300)]'
+        >
+            F
+        </span>
+    )
+}
+
+const STEPS = [
+    {
+        title: "Upload your resume",
+        body: "It comes back marked out of 100 against a published scheme, with the exact lines to change and what each fix is worth.",
+    },
+    {
+        title: "Sit the interview",
+        body: "Choose the role, the difficulty, the length and the company. The interviewer speaks; you answer out loud, or write code when the question calls for it.",
+    },
+    {
+        title: "Read the marking",
+        body: "Every answer is scored on eight skills and set beside a model answer, so you can see the gap rather than guess at it.",
+    },
+    {
+        title: "Close the gap",
+        body: "A roadmap is generated from what you missed — weekly modules, a tutorial video and checked documentation for each.",
+    },
+]
+
+const toolsWithPrices = () => {
+    const prices = toolPrices()
+
+    return [
+        {
+            Icon: FileText,
+            title: "Resume builder",
+            body: "Four one-page templates that survive parsers. Autosaves, imports from a resume you already uploaded, and warns you about weak openers as you type.",
+            meta: "PDF and Word downloads free",
+        },
+        {
+            Icon: Star,
+            title: "Resume scorer",
+            // The design said "the same resume always scores the same". The marks
+            // are added up in code, but it is the saved report for identical text
+            // that makes a repeat upload identical — so that is what it says.
+            body: "Marks out of 100 across seven categories. The model never writes the number — the marks are added up in code, and the same file for the same role returns the same report.",
+            meta: `${prices.scorer} · keep up to ${MAX_RESUMES === 5 ? "five" : MAX_RESUMES} resumes`,
+        },
+        {
+            Icon: Target,
+            title: "JD match",
+            body: "Paste a job description and see which of your resumes fits it. The keyword check runs free before you spend anything on the full analysis.",
+            meta: `Keyword check free · analysis ${prices.jdMatch}`,
+        },
+        {
+            Icon: Mic,
+            title: "Mock interview",
+            body: "Three, six or ten questions, drawn from your resume and the company you name. Voice in, voice out, with a code editor when the question needs one.",
+            meta: prices.interview,
+        },
+        {
+            Icon: Layers,
+            title: "Learning roadmap",
+            body: "Weekly modules for the role you are chasing, each with a tutorial video and documentation links that are requested before they are saved.",
+            meta: prices.roadmap,
+        },
+    ]
+}
+
+/** The hero's working miniature of the interview room, replacing the blurred screenshot. */
+function RoomMiniature() {
+    return (
+        <figure className='m-0 rounded-[4px] border border-[rgba(243,242,242,0.18)] bg-[rgba(243,242,242,0.03)] p-[var(--space-4)]'>
+            <div className='mb-[var(--space-4)] flex items-center gap-[var(--space-2)] border-b border-[var(--ink-rule)] pb-[var(--space-3)]'>
+                <span className='text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]'>Question 3 of 6</span>
+                <span className='flex-1' />
+                <span className='tnum font-display text-[15px] text-[rgba(243,242,242,0.8)]'>01:08</span>
+            </div>
+
+            <div className='grid items-start gap-[var(--space-4)] sm:grid-cols-[132px_minmax(0,1fr)]'>
+                <div>
+                    <video
+                        src={femaleVideo}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        aria-hidden="true"
+                        className='aspect-square w-[132px] rounded-[2px] border border-[rgba(243,242,242,0.18)] object-cover'
+                        style={{ filter: "sepia(0.18) saturate(0.85) contrast(1.05)" }}
+                    />
+                    <span className='mt-[var(--space-2)] inline-flex items-center gap-[6px]'>
+                        <span className='motion-keep inline-flex h-[10px] items-end gap-[2px]' aria-hidden="true">
+                            {[1, 2, 3].map((bar) => (
+                                <i
+                                    key={bar}
+                                    className='block h-[10px] w-[2px] origin-bottom bg-[var(--color-accent-300)]'
+                                    style={{ animation: `speakingBar${bar} 0.9s ease-in-out infinite` }}
+                                />
+                            ))}
+                        </span>
+                        <span className='text-[10px] uppercase tracking-[0.06em] text-[var(--color-accent-200)]'>Speaking</span>
+                    </span>
+                </div>
+
+                <div>
+                    <p className='m-0 mb-[var(--space-3)] font-display text-[20px] font-normal leading-[1.25] sm:text-[22px]'>
+                        Explain the difference between a process and a thread, and when you would choose one over the other.
+                    </p>
+                    <p className='m-0 border-l border-[var(--color-accent-600)] pl-[11px] text-[13px] leading-[1.7] text-[var(--ink-text-60)]'>
+                        A process is an independent program in execution with its own memory space, while threads live inside a
+                        process and share that memory. That sharing is the whole trade-off…
+                    </p>
+                </div>
+            </div>
+        </figure>
+    )
+}
+
+function PriceTable({ rows }) {
+    return (
+        <table className='w-full border-collapse text-[14px]'>
+            <tbody>
+                {rows.map((row) => (
+                    <tr key={row.label}>
+                        <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>{row.label}</td>
+                        <td
+                            className={`tnum border-b border-[var(--color-divider)] py-[var(--space-2)] text-right ${
+                                row.price === null ? "text-[var(--color-accent-700)]" : ""
+                            }`}
+                        >
+                            {row.price === null ? "Free" : row.price}
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+}
+
 function Home({ setUser }) {
     const [showLogin, setShowLogin] = useState(false)
+    const openLogin = () => setShowLogin(true)
+    const [paidRows, smallerRows] = priceTables()
+
     return (
-        <div className='bg-white text-[#0A0A0A] font-sans min-h-screen overflow-x-hidden'>
+        <div className='min-h-screen overflow-x-hidden bg-[var(--color-paper)] text-[var(--color-text)]'>
 
-            {/* navbar */}
-
-            <motion.nav
-                initial={{ y: -60, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className='fixed top-0 left-0 right-0 z-50 h-[52px] flex items-center justify-between px-5 bg-white/70 backdrop-blur-xl border-b border-black/5'>
-
-                <div className='flex items-center gap-2'>
-
-                    <div className='w-7 h-7 rounded-lg bg-[#0A0A0A] flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)]'>
-                        <GiArtificialHive size={15} color='white' /></div>
-
-                    <span className='font-extrabold text-base tracking-tight text-[#0A0A0A]'>FresherAI</span>
+            <header className='sticky top-0 z-10 border-b border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text)]'>
+                <div className='mx-auto flex max-w-[1180px] items-center gap-[var(--space-4)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-6)]'>
+                    <Logo />
+                    <span className='flex-1 font-display text-[17px] font-semibold tracking-[-0.01em]'>FresherAI</span>
+                    <nav aria-label="On this page" className='hidden gap-[var(--space-5)] sm:flex'>
+                        <a href="#how" className={INK_LINK}>How it works</a>
+                        <a href="#tools" className={INK_LINK}>Tools</a>
+                        <a href="#pricing" className={INK_LINK}>Pricing</a>
+                    </nav>
+                    <button type="button" onClick={openLogin} className={`${INK_BUTTON} min-h-[36px] px-[var(--space-3)] text-[13px]`}>
+                        Sign in
+                    </button>
                 </div>
+            </header>
 
-                <motion.button
-                    onClick={() => setShowLogin(true)}
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.97 }}
-                    className='bg-[#0A0A0A]/80 backdrop-blur-2xl text-white font-semibold border border-white/10 rounded-md px-3 py-1.5 text-xs cursor-pointer transition-all hover:border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.25)] flex items-center gap-2'>
-                    Log In <FaArrowRight />
+            <main>
+                <section className='relative overflow-hidden bg-[var(--color-ink)] px-[var(--space-4)] pb-[73px] pt-[var(--space-10)] text-[var(--ink-text)] md:px-[var(--space-6)] md:pt-[var(--space-12)]'>
+                    <div className='mx-auto grid max-w-[1180px] items-center gap-[var(--space-10)] [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]'>
+                        <div>
+                            <p className='m-0 mb-[var(--space-4)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-accent-300)]'>
+                                Interview practice for first jobs
+                            </p>
+                            <h1
+                                className='m-0 mb-[var(--space-5)] font-display text-[40px] font-normal leading-[1.05] tracking-[-0.025em] md:text-[58px]'
+                                style={{ textWrap: "pretty" }}
+                            >
+                                Sit the interview before it counts.
+                            </h1>
+                            <p className='m-0 mb-[var(--space-6)] max-w-[48ch] text-[17px] leading-[1.75] text-[rgba(243,242,242,0.82)]'>
+                                An AI interviewer asks the questions out loud, listens to your answer, and marks it. You get a score
+                                out of 100, the model answer for every question, and a roadmap built from what you missed.
+                            </p>
 
-                </motion.button>
-
-            </motion.nav>
-
-            {/* main area */}
-            <section className='relative pt-20 pb-14 overflow-hidden bg-[#F8F9FA]'>
-                <div className='absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-black/[0.04] blur-[90px] pointer-events-none' />
-
-                <div className='max-w-4xl mx-auto px-6 text-center'>
-                    <motion.div
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.05 }}
-                        className='inline-flex items-center px-3 py-1.5 rounded-full border border-black/15 bg-black/5 text-black/70 text-xs font-medium mb-4'>
-                        Multi-Agent Interview Platform
-
-                    </motion.div>
-
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.55, delay: 0.12 }}
-                        className='text-3xl md:text-5xl font-extrabold leading-[1.1] tracking-tight mb-4 text-[#0A0A0A] [text-shadow:0_4px_24px_rgba(0,0,0,0.12)]'>
-                        Job Interviews<br />
-                        <span className="text-black/30">
-                            Don't Have to Suck
-                        </span><br />
-                        Anymore!
-                    </motion.h1>
-
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.55, delay: 0.2 }}
-                        className='text-black/45 text-sm leading-relaxed max-w-md mx-auto mb-6 [text-shadow:0_2px_10px_rgba(0,0,0,0.06)]'>
-                        Fresher.AI is an innovative AI-powered interview preparation platform
-                        designed to help job seekers excel in their interviews.
-                    </motion.p>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.55, delay: 0.28 }}>
-
-                        <motion.button
-                            onClick={() => setShowLogin(true)}
-                            whileHover={{ scale: 1.05, boxShadow: "0 0 36px rgba(0,0,0,0.18)" }}
-                            whileTap={{ scale: 0.97 }}
-                            className='relative  gap-2 overflow-hidden bg-[#0A0A0A]/80 backdrop-blur-2xl text-white font-bold px-5 py-2.5 rounded-lg text-xs cursor-pointer border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-all hover:border-white/20'>
-                            <span className='flex items-center justify-center gap-2'> Get Started For Free <FaArrowRight /></span>
-                            <span className='absolute inset-0 bg-gradient-to-br from-white/[0.1] via-transparent to-transparent pointer-events-none rounded-lg' />
-                        </motion.button>
-                    </motion.div>
-                </div>
-
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -10, scale: 1.02 }}
-                    transition={{ duration: 0.7, delay: 0.3 }}
-                    className='mt-10 rounded-lg overflow-hidden  shadow-[0_0_60px_rgba(0,0,0,0.06)] max-w-2xl mx-auto'>
-
-                    <img src={dashboard} alt='dashboard img' className='w-full h-auto object-cover block ' />
-
-                </motion.div>
-
-            </section>
-
-            {/* Agents */}
-            <section className='py-16 bg-[#F8F9FA]'>
-                <div className='max-w-5xl mx-auto px-6'>
-                    <div className='text-center mb-10'>
-                        <div className='inline-flex items-center px-3 py-1.5 rounded-full border border-black/15 bg-black/5 text-black/70 text-xs font-medium mb-4'>
-                            AI Powered Agents
+                            <div className='flex flex-wrap items-center gap-[var(--space-4)]'>
+                                <button
+                                    type="button"
+                                    onClick={openLogin}
+                                    className={`${INK_BUTTON} min-h-[44px] bg-[var(--ink-accent-tint-soft)] px-[var(--space-5)] py-[11px] text-[15px]`}
+                                >
+                                    Start free with Google <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+                                </button>
+                                {/* The design said "500 coins to start — enough for six interviews". A new
+                                    account gets 150 (user.model.js); the 500 was the dev test account. */}
+                                <p className='m-0 text-[13px] text-[var(--ink-text-55)]'>
+                                    No card needed. Your starting coins
+                                    <br className='hidden sm:block' /> cover your first interviews.
+                                </p>
+                            </div>
                         </div>
 
-                        <h2 className='text-2xl md:text-4xl font-extrabold tracking-tight text-[#0A0A0A] [text-shadow:0_4px_20px_rgba(0,0,0,0.1)]'>
-                            Specialized Agents For
-                            <span className="block text-black/30">
-                                Every Interview Stage
-                            </span>
-                        </h2>
+                        <RoomMiniature />
+                    </div>
+                </section>
 
-                        <p className='text-black/40 text-sm max-w-2xl mx-auto mt-4 leading-relaxed'>
-                            Fresher.AI combines multiple AI agents that work together
-                            to help you build your resume, practice interviews,
-                            receive detailed feedback, and follow a personalized roadmap
-                            to land your dream job.
+                <section id="how" className='mx-auto max-w-[1180px] scroll-mt-[64px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                    <div className={SECTION_HEAD}>
+                        <h2 className={SECTION_TITLE}>How it works</h2>
+                        <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
+                        <span className='min-w-0 text-right text-[13px] text-[var(--text-55)]'>About forty minutes, end to end</span>
+                    </div>
+
+                    <ol className='m-0 grid list-none gap-y-[var(--space-6)] p-0 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]'>
+                        {STEPS.map((step, index) => (
+                            <li key={step.title} className='border-[var(--color-divider)] px-[var(--space-5)] first:pl-0 last:pr-0 [&:not(:last-child)]:border-r'>
+                                <p className='tnum m-0 mb-[var(--space-3)] font-display text-[40px] leading-none text-[var(--color-accent)]'>
+                                    {String(index + 1).padStart(2, "0")}
+                                </p>
+                                <h3 className='m-0 mb-[var(--space-2)] text-[19px] font-semibold'>{step.title}</h3>
+                                <p className='m-0 text-[14px] leading-[1.75] text-[color-mix(in_srgb,var(--color-text)_75%,transparent)]'>{step.body}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                <section id="tools" className='scroll-mt-[64px] border-t border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_45%,transparent)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                        <div className={SECTION_HEAD}>
+                            <h2 className={SECTION_TITLE}>Five tools, one account</h2>
+                            <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
+                        </div>
+
+                        <div className='grid gap-[var(--space-4)] [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]'>
+                            {toolsWithPrices().map(({ Icon, title, body, meta }) => (
+                                <article key={title} className='flex flex-col gap-[var(--space-2)] rounded-[4px] border border-[var(--color-divider)] p-[var(--space-4)]'>
+                                    <span className='mb-[var(--space-1)] grid h-[34px] w-[34px] place-items-center rounded-[4px] border border-[var(--color-accent-400)] text-[var(--color-accent-700)]'>
+                                        <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                                    </span>
+                                    <h3 className='m-0 text-[17px] font-semibold leading-[1.2]'>{title}</h3>
+                                    <p className='m-0 flex-1 text-[14px] leading-[1.7] text-[var(--text-70)]'>{body}</p>
+                                    <p className='tnum m-0 text-[12px] text-[var(--text-55)]'>{meta}</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section className='border-t border-[var(--color-divider)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                        <div className={SECTION_HEAD}>
+                            <h2 className={SECTION_TITLE}>A marked answer</h2>
+                            <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
+                            <span className='hidden text-[13px] text-[var(--text-55)] sm:inline'>Question 3 · Software Development Engineer</span>
+                        </div>
+
+                        <div className='grid gap-[var(--space-8)] md:grid-cols-2'>
+                            <div>
+                                <p className='m-0 mb-[var(--space-2)] text-[11px] uppercase tracking-[0.1em] text-[var(--text-60)]'>
+                                    What the candidate said · scored <span className='tnum'>78</span>
+                                </p>
+                                <p className='m-0 mb-[var(--space-4)] max-w-[66ch] text-[15px] leading-[1.75]' style={{ textAlign: "justify", hyphens: "auto" }}>
+                                    “A process is an independent program in execution with its own memory space, while threads live inside a
+                                    process and share that memory. That sharing is the whole trade-off: threads are cheap to create and can
+                                    pass data without serialising it, but one bad write corrupts the others, so you pay for it in locking. I
+                                    would reach for separate processes when I want isolation.”
+                                </p>
+                                <p className='m-0 border-l-2 border-[var(--color-accent-400)] pl-[var(--space-3)] text-[14px] leading-[1.7] text-[var(--text-70)]'>
+                                    Strong on the trade-off, and the locking cost is the right instinct. You never said what a context
+                                    switch costs, and a real interviewer would have asked next.
+                                </p>
+                            </div>
+
+                            <div className='md:border-l md:border-[var(--color-divider)] md:pl-[var(--space-8)]'>
+                                <p className='m-0 mb-[var(--space-2)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>The model answer</p>
+                                <p className='m-0 max-w-[66ch] text-[15px] leading-[1.75]' style={{ textAlign: "justify", hyphens: "auto" }}>
+                                    A process owns its address space; threads share one. Creating a process costs a page-table copy, so it
+                                    is measured in milliseconds, while a thread is measured in microseconds — but a context switch between
+                                    processes flushes more cache than one between threads. Choose processes for isolation and for work that
+                                    must survive a crash; choose threads for shared in-memory state and fast hand-off. When in doubt,
+                                    processes with message passing are easier to reason about than threads with locks.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="pricing" className='scroll-mt-[64px] border-t border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_45%,transparent)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                        <div className={`${SECTION_HEAD} !mb-[var(--space-4)]`}>
+                            <h2 className={SECTION_TITLE}>What things cost</h2>
+                            <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
+                        </div>
+                        {/* The design said coins are "charged when the work succeeds". They are charged
+                            before it runs and refunded if it fails (shared/coins.js), so that is what it says. */}
+                        <p className='m-0 mb-[var(--space-6)] max-w-[66ch] text-[15px] leading-[1.75] text-[var(--text-70)]'>
+                            One balance of coins, charged by the server before the work runs and refunded in full if it fails.
+                            Prices are set on the server, so nothing is decided in the browser.
+                        </p>
+
+                        <div className='grid gap-x-[var(--space-10)] gap-y-[var(--space-4)] md:grid-cols-2'>
+                            <PriceTable rows={paidRows} />
+                            <PriceTable rows={smallerRows} />
+                        </div>
+                    </div>
+                </section>
+
+                <section id="signin" className='relative scroll-mt-[64px] overflow-hidden bg-[var(--color-ink)] text-[var(--ink-text)]'>
+                    <span
+                        aria-hidden="true"
+                        className='pointer-events-none absolute bottom-[-40px] left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[110px] leading-none text-[var(--color-accent)] opacity-[0.07] md:text-[220px]'
+                    >
+                        FresherAI
+                    </span>
+
+                    <div className='relative mx-auto max-w-[720px] px-[var(--space-4)] py-[var(--space-12)] text-center md:py-[92px]'>
+                        <h2 className='m-0 mb-[var(--space-4)] font-display text-[30px] font-normal leading-[1.15] md:text-[40px]'>
+                            Your first interview is the practice one.
+                        </h2>
+                        {/* The design said "Nothing is charged until an answer is actually marked". An
+                            interview is charged when its questions are generated, before any answer. */}
+                        <p className='mx-auto m-0 mb-[var(--space-6)] max-w-[52ch] text-[16px] leading-[1.75] text-[rgba(243,242,242,0.78)]'>
+                            Sign in and use your starting balance. Anything that fails is refunded in full, automatically.
+                        </p>
+                        <button type="button" onClick={openLogin} className={`${INK_BUTTON} min-h-[44px] bg-[var(--ink-accent-tint-soft)] px-[var(--space-5)] py-[11px] text-[15px]`}>
+                            Continue with Google <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+                        </button>
+                        <p className='m-0 mt-[var(--space-4)] text-[12px] text-[var(--ink-text-55)]'>
+                            Authentication by Firebase. We never see your password.
                         </p>
                     </div>
-                    <div className='grid md:grid-cols-2 lg:grid-cols-4 gap-4'>
-                        {
-                            [
-                                {
-                                    icon: <FiFileText />,
-                                    title: "Resume Agent",
-                                    desc: "Create ATS-friendly resumes, improve profile strength and maximize interview opportunities.",
-                                },
-                                {
-                                    icon: <FiMic />,
-                                    title: "Interview Agent",
-                                    desc: "Conduct realistic HR, Technical and Coding interviews with AI-powered simulations.",
-                                },
-                                {
-                                    icon: <FiBarChart2 />,
-                                    title: "Feedback Agent",
-                                    desc: "Get detailed answer analysis, scoring reports and improvement recommendations.",
-                                },
-                                {
-                                    icon: <FiMap />,
-                                    title: "Roadmap Agent",
-                                    desc: "Generate personalized learning roadmaps based on goals, skills and performance.",
-                                },
-                            ].map((agent, i) => (
-                                <motion.div
-                                    key={i}
-                                    initial={{ opacity: 0, y: 24 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.45, delay: i * 0.08 }}
-                                    whileHover={{ y: -10, scale: 1.02 }}
-                                    className='group relative overflow-hidden bg-[#0A0A0A]/80 backdrop-blur-2xl border border-white/10 rounded-2xl p-5 shadow-[0_8px_32px_rgba(0,0,0,0.25)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.4)] hover:border-white/20 transition-all'>
-                                        <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none'/>
+                </section>
+            </main>
 
-                                        <div className='absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500'/>
-
-                                        <div className='relative'>
-                                            <div className='w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-lg mb-4 shadow-inner'>{agent.icon}</div>
-
-                                            <h2 className='text-base font-bold mb-2 text-white'>{agent.title}</h2>
-
-                                            <p className='text-white/45 text-xs leading-relaxed'>{agent.desc}</p>
-                                        </div>
-
-                                </motion.div>
-                            ))
-                        }
-                    </div>
+            <footer className='border-t border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text-55)]'>
+                <div className='mx-auto flex max-w-[1180px] flex-wrap items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-5)] text-[12px] md:px-[var(--space-6)]'>
+                    <Logo size={20} />
+                    <span>FresherAI</span>
+                    <span className='flex-1' />
+                    <span>© {new Date().getFullYear()} Fresher.AI · All rights reserved</span>
                 </div>
-            </section>
+            </footer>
 
             {showLogin && <LoginModel onClose={() => setShowLogin(false)} setUser={setUser} />}
-
-                <footer className='border-t border-black/7 py-6 text-center bg-white'>
-                <div className='flex items-center justify-center gap-2 mb-1.5'>
-                    <div className='w-5 h-5 rounded-md bg-[#0A0A0A] flex items-center justify-center'>
-                        <GiArtificialHive size={11} color='white'/>
-
-                    </div>
-                    <span className='font-bold text-xs text-[#0A0A0A]/70'>FresherAI</span>
-                </div>
-                <div className='text-black/50 text-xs'>
-                © {new Date().getFullYear()} Fresher.AI · All rights reserved
-                </div>
-
-                </footer>
-
-
         </div>
     )
 }

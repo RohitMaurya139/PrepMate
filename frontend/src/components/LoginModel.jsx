@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiX } from "react-icons/fi";
-import { motion } from "motion/react"
-import { FcGoogle } from "react-icons/fc";
+import { ArrowRight, X } from "lucide-react";
 import { signInWithPopup } from 'firebase/auth';
 import { auth, provider } from '../utils/firebase';
 import api, { errorMessage } from '../utils/axios';
@@ -51,67 +49,59 @@ function LoginModel({ onClose, setUser }) {
         }
     }
 
+    /*
+     * The design system's dialog: a surface panel with a 7px radius and the one
+     * large shadow, over a half-strength neutral backdrop. There is no Google
+     * "G" — its four colours are outside the tokens, and the design sets the
+     * button as words alone. The sign-in call itself is unchanged.
+     */
     return (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md px-4'>
+        <div className='fixed inset-0 z-50 grid place-items-center bg-[color-mix(in_srgb,var(--color-neutral-900)_50%,transparent)] p-[var(--space-4)]'>
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="login-dialog-title"
-                className='relative w-full max-w-sm
-        bg-[#0A0A0A]/80 backdrop-blur-2xl
-        border border-white/10
-        rounded-2xl
-        overflow-hidden
-        shadow-[0_8px_32px_rgba(0,0,0,0.25)]'>
+                className='relative flex w-full max-w-[440px] flex-col gap-[var(--space-3)] rounded-[7px] border border-[var(--color-divider)] bg-[var(--color-surface)] p-[var(--space-6)] text-[var(--color-text)] shadow-[var(--shadow-lg)]'>
 
-                <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none' />
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close sign-in"
+                    title="Close"
+                    className='absolute right-[var(--space-3)] top-[var(--space-3)] grid h-[36px] w-[36px] cursor-pointer place-items-center rounded-[4px] text-[var(--text-55)] hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)] hover:text-[var(--color-text)]'>
+                    <X size={16} strokeWidth={1.6} aria-hidden="true" />
+                </button>
 
-                <div className='relative p-7'>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close sign-in"
-                        title="Close"
-                        className='absolute top-4 right-4
-              text-white/30 hover:text-white
-              transition-colors'><FiX size={16} /></button>
+                <span
+                    aria-hidden="true"
+                    className='grid h-[26px] w-[26px] place-items-center rounded-[2px] border border-[var(--color-accent)] font-display text-[15px] leading-none text-[var(--color-accent-700)]'>
+                    F
+                </span>
 
-                    <h2 id="login-dialog-title" className='text-lg font-bold text-center mb-2 text-white'>
-                        Sign In to {" "}
-                        <span className='font-extrabold text-lg tracking-tight text-white'>FresherAI</span>
-                    </h2>
-                    <p className='text-white/45 text-center text-xs'>
-                        Continue your AI interview journey
+                <h2 id="login-dialog-title" className='m-0 font-display text-[22px] font-semibold'>
+                    Sign in to FresherAI
+                </h2>
+                <p className='m-0 text-[14px] leading-[1.7] text-[var(--text-70)]'>
+                    One account for the scorer, the builder, interviews and your roadmap.
+                </p>
+
+                <button
+                    type="button"
+                    onClick={handleGoogleAuth}
+                    disabled={busy}
+                    className='mt-[var(--space-2)] inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border border-[var(--color-accent)] font-display text-[15px] font-semibold text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] disabled:cursor-wait disabled:opacity-45'>
+                    {busy ? "Signing in…" : <>Continue with Google <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" /></>}
+                </button>
+
+                {error && (
+                    <p role="alert" className='m-0 border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[13px] leading-[1.6] text-[var(--color-accent-800)]'>
+                        {error}
                     </p>
+                )}
 
-                    <div className='mt-7'>
-                        <motion.button
-                            type="button"
-                            onClick={handleGoogleAuth}
-                            disabled={busy}
-                            whileHover={busy ? undefined : { scale: 1.04 }}
-                            whileTap={busy ? undefined : { scale: 0.97 }}
-                            className='w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md hover:border-white/25 hover:bg-white/[0.14] shadow-inner transition-all disabled:opacity-60 disabled:cursor-wait'
-                        >
-                            <FcGoogle size={18} aria-hidden="true" />
-                            <span className='text-white font-medium text-sm'>
-                                {busy ? "Signing in…" : "Continue with Google"}
-                            </span>
-                        </motion.button>
-
-                        {error && (
-                            <p role="alert" className='mt-3 rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-center text-xs text-red-300'>
-                                {error}
-                            </p>
-                        )}
-                    </div>
-                </div>
-
-                <div className='relative border-t border-white/10 bg-black/30 p-4 text-center'>
-                    <p className='text-white/30 text-xs'>
-                        Secure authentication powered by Firebase
-                    </p>
-                </div>
+                <p className='m-0 border-t border-[var(--color-divider)] pt-[var(--space-3)] text-[12px] text-[var(--text-55)]'>
+                    Authentication by Firebase. We never see your password.
+                </p>
             </div>
         </div>
     )
