@@ -38,7 +38,7 @@ function UnscoredResume({ item, canUploadAnother = true, onScore, onReplace, onD
     }
 
     return (
-        <div className='mx-auto max-w-[1000px] px-[var(--space-4)] pb-[var(--space-10)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+        <div className='mx-auto max-w-[1000px] px-[var(--space-3)] pb-[var(--space-10)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
             <header className='border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
                 <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>Not scored yet</p>
                 <h1 className='m-0 font-display text-[30px] font-normal leading-[1.15] tracking-[-0.02em] [overflow-wrap:anywhere]'>{item.label}</h1>

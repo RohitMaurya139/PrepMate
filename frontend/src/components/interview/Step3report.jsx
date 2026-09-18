@@ -194,7 +194,7 @@ function Step3report({ report, standing = "" }) {
                 </div>
             </section>
 
-            <div className='max-w-[1160px] px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-8)]'>
+            <div className='max-w-[1160px] px-[var(--space-3)] py-[var(--space-8)] md:px-[var(--space-8)]'>
                 <section className='grid gap-[var(--space-8)] border-b border-[var(--color-divider)] pb-[var(--space-8)] [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]'>
                     <ListColumn
                         title="What went well"

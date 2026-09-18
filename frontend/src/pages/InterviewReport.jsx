@@ -69,7 +69,7 @@ function InterviewReport({ user, setUser, onSignOut }) {
         <div className='bg-[var(--color-ink)] p-[var(--space-6)] md:p-[var(--space-8)]'>
           <div className='h-[96px] w-[220px] rounded-[2px] bg-[rgba(243,242,242,0.08)]' />
         </div>
-        <div className='px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-8)]'>
+        <div className='px-[var(--space-3)] py-[var(--space-8)] md:px-[var(--space-8)]'>
           <div className='skeleton h-[20px] w-[240px]' />
           <div className='skeleton mt-[var(--space-4)] h-[160px] w-full max-w-[1160px]' />
         </div>

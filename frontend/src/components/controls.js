@@ -32,12 +32,15 @@ const KINDS = {
         "border-[var(--color-accent-800)] text-[var(--color-accent-800)] hover:bg-[color-mix(in_srgb,var(--color-accent-800)_10%,transparent)]",
 }
 
+// Every size grows to the 44px phone hit target below the sm breakpoint; the look above it is unchanged.
+const PHONE_TARGET = "max-sm:min-h-11"
+
 /** Class names for a button: kind is primary | secondary | ghost | danger, size md | sm | xs. */
-export const button = (kind = "primary", size = "md") => `${BASE} ${SIZES[size] ?? SIZES.md} ${KINDS[kind] ?? KINDS.primary}`
+export const button = (kind = "primary", size = "md") => `${BASE} ${SIZES[size] ?? SIZES.md} ${PHONE_TARGET} ${KINDS[kind] ?? KINDS.primary}`
 
 /** A text input or select on paper. */
 export const INPUT =
-    "w-full min-h-[40px] rounded-[4px] border border-[var(--color-divider)] bg-transparent px-[10px] py-[6px] text-[14px] text-[var(--color-text)] caret-[var(--color-accent)] outline-none hover:border-[color-mix(in_srgb,var(--color-text)_45%,transparent)] focus-visible:border-[var(--color-accent)] disabled:opacity-60 placeholder:text-[var(--text-50)]"
+    "w-full min-h-[40px] max-sm:min-h-11 rounded-[4px] border border-[var(--color-divider)] bg-transparent px-[10px] py-[6px] text-[14px] text-[var(--color-text)] caret-[var(--color-accent)] outline-none hover:border-[color-mix(in_srgb,var(--color-text)_45%,transparent)] focus-visible:border-[var(--color-accent)] disabled:opacity-60 placeholder:text-[var(--text-50)]"
 
 /** The small uppercase label above a field. */
 export const FIELD_LABEL = "mb-[6px] block text-[11px] uppercase tracking-[0.08em] text-[var(--text-65)]"

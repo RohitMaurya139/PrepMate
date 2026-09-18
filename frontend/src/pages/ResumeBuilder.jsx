@@ -432,7 +432,7 @@ function ResumeBuilder({ user, setUser, onSignOut }) {
     return (
         <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
             {/* Positioned, so the resume switcher's panel lines up under the whole row. */}
-            <header className='relative flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-b border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-6)]'>
+            <header className='relative flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-b border-[var(--color-divider)] px-[var(--space-3)] py-[var(--space-3)] md:px-[var(--space-6)]'>
                 <div className='min-w-0'>
                     <p className='m-0 mb-[2px] text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>Resume builder</p>
                     <div className='flex min-w-0 items-center gap-[var(--space-2)]'>
@@ -502,7 +502,7 @@ function ResumeBuilder({ user, setUser, onSignOut }) {
             <SyncBanner key={saved.status} saved={saved} />
 
             {unreadable && (
-                <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
+                <div className='px-[var(--space-3)] md:px-[var(--space-6)]'>
                     <p role='alert' className={`${NOTICE} m-0 mt-[var(--space-3)]`}>
                         This browser has a newer copy of your resume that this page can&apos;t read, so changes here won&apos;t be saved. Reload the page to use the latest version.
                     </p>
@@ -541,12 +541,12 @@ function ResumeBuilder({ user, setUser, onSignOut }) {
                     </div>
                 )}
 
-                <div hidden={!twoPanes && mobileView !== 'edit'} className='min-w-0 flex-[1_1_400px] px-[var(--space-4)] py-[var(--space-5)] md:p-[var(--space-6)]'>
+                <div hidden={!twoPanes && mobileView !== 'edit'} className='min-w-0 flex-[1_1_400px] px-[var(--space-3)] py-[var(--space-5)] md:p-[var(--space-6)]'>
                     {editor}
                 </div>
 
                 <aside hidden={!twoPanes && mobileView !== 'preview'} aria-label='Preview and checks'
-                    className='min-w-0 flex-[1_1_340px] border-l border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_35%,transparent)] px-[var(--space-4)] py-[var(--space-5)] md:p-[var(--space-5)]'>
+                    className='min-w-0 flex-[1_1_340px] border-l border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_35%,transparent)] px-[var(--space-3)] py-[var(--space-5)] md:p-[var(--space-5)]'>
                     {/* Held in view beside a long section once the three panes sit side by side. */}
                     <div className='lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto'>{preview}</div>
                 </aside>

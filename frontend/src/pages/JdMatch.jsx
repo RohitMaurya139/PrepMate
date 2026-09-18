@@ -195,7 +195,7 @@ function JdMatch({ user, setUser, onSignOut }) {
 
     return (
         <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
-            <div className='max-w-[1340px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
+            <div className='max-w-[1340px] px-[var(--space-3)] py-[var(--space-6)] md:p-[var(--space-8)]'>
                 <header className='border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
                     <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>JD match</p>
                     <h1 className='m-0 mb-[var(--space-2)] font-display text-[30px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[34px]'>

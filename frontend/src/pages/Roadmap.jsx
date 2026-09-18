@@ -26,7 +26,7 @@ function Switch({ checked, onChange, disabled, labelledBy, describedBy }) {
             aria-describedby={describedBy}
             disabled={disabled}
             onClick={() => onChange(!checked)}
-            className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-[13px] border disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-[13px] border after:absolute after:inset-x-0 after:-inset-y-[10px] after:content-[''] disabled:cursor-not-allowed disabled:opacity-45 ${
                 checked
                     ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
                     : "border-[var(--color-divider)] bg-transparent"
@@ -186,7 +186,7 @@ function Roadmap({ user, setUser, onSignOut }) {
 
     return (
         <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
-            <div className='max-w-[1340px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
+            <div className='max-w-[1340px] px-[var(--space-3)] py-[var(--space-6)] md:p-[var(--space-8)]'>
                 <div className='grid items-start gap-[var(--space-8)] lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]'>
                     <div className='min-w-0'>
                         {roadmap ? (

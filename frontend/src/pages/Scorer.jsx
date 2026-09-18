@@ -133,7 +133,7 @@ function Scorer({ user, setUser, onSignOut }) {
 
     if (!library.loaded) {
         content = (
-            <div aria-busy="true" aria-label="Loading your resumes" className='px-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+            <div aria-busy="true" aria-label="Loading your resumes" className='px-[var(--space-3)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
                 <div className='skeleton h-[11px] w-[160px]' />
                 <div className='skeleton mt-[var(--space-2)] h-[30px] w-[320px] max-w-full' />
                 <div className='skeleton mt-[var(--space-6)] h-[200px] w-full' />
@@ -163,7 +163,7 @@ function Scorer({ user, setUser, onSignOut }) {
     } else {
         content = (
             <>
-                <div className='flex flex-col gap-[var(--space-3)] border-b border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-8)] lg:flex-row lg:items-end lg:justify-between'>
+                <div className='flex flex-col gap-[var(--space-3)] border-b border-[var(--color-divider)] px-[var(--space-3)] py-[var(--space-3)] md:px-[var(--space-8)] lg:flex-row lg:items-end lg:justify-between'>
                     <ResumeSwitcher items={library.items} selectedId={selectedId} onSelect={select} />
 
                     {selectedItem && !unscored && (selectedItem.isDefault ? (
@@ -210,7 +210,7 @@ function Scorer({ user, setUser, onSignOut }) {
                         {errorMessage(detailError, "This resume couldn't be loaded. Please try again.")}
                     </p>
                 ) : (
-                    <div aria-busy="true" aria-label="Loading this resume" className='px-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+                    <div aria-busy="true" aria-label="Loading this resume" className='px-[var(--space-3)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
                         <div className='skeleton h-[30px] w-[320px] max-w-full' />
                         <div className='skeleton mt-[var(--space-4)] h-[220px] w-full' />
                     </div>

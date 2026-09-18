@@ -174,7 +174,7 @@ function Home({ setUser }) {
         <div className='min-h-screen overflow-x-hidden bg-[var(--color-paper)] text-[var(--color-text)]'>
 
             <header className='sticky top-0 z-10 border-b border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text)]'>
-                <div className='mx-auto flex max-w-[1180px] items-center gap-[var(--space-4)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-6)]'>
+                <div className='mx-auto flex max-w-[1180px] items-center gap-[var(--space-4)] px-[var(--space-3)] py-[var(--space-3)] md:px-[var(--space-6)]'>
                     <Logo />
                     <span className='flex-1 font-display text-[17px] font-semibold tracking-[-0.01em]'>FresherAI</span>
                     <nav aria-label="On this page" className='hidden gap-[var(--space-5)] sm:flex'>
@@ -182,14 +182,14 @@ function Home({ setUser }) {
                         <a href="#tools" className={INK_LINK}>Tools</a>
                         <a href="#pricing" className={INK_LINK}>Pricing</a>
                     </nav>
-                    <button type="button" onClick={openLogin} className={`${INK_BUTTON} min-h-[36px] px-[var(--space-3)] text-[13px]`}>
+                    <button type="button" onClick={openLogin} className={`${INK_BUTTON} min-h-[36px] px-[var(--space-3)] text-[13px] max-sm:min-h-11`}>
                         Sign in
                     </button>
                 </div>
             </header>
 
             <main>
-                <section className='relative overflow-hidden bg-[var(--color-ink)] px-[var(--space-4)] pb-[73px] pt-[var(--space-10)] text-[var(--ink-text)] md:px-[var(--space-6)] md:pt-[var(--space-12)]'>
+                <section className='relative overflow-hidden bg-[var(--color-ink)] px-[var(--space-3)] pb-[73px] pt-[var(--space-10)] text-[var(--ink-text)] md:px-[var(--space-6)] md:pt-[var(--space-12)]'>
                     <div className='mx-auto grid max-w-[1180px] items-center gap-[var(--space-10)] [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]'>
                         <div>
                             <p className='m-0 mb-[var(--space-4)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-accent-300)]'>
@@ -227,7 +227,7 @@ function Home({ setUser }) {
                     </div>
                 </section>
 
-                <section id="how" className='mx-auto max-w-[1180px] scroll-mt-[64px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                <section id="how" className='mx-auto max-w-[1180px] scroll-mt-[64px] px-[var(--space-3)] py-[var(--space-12)] md:px-[var(--space-6)]'>
                     <div className={SECTION_HEAD}>
                         <h2 className={SECTION_TITLE}>How it works</h2>
                         <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
@@ -248,7 +248,7 @@ function Home({ setUser }) {
                 </section>
 
                 <section id="tools" className='scroll-mt-[64px] border-t border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_45%,transparent)]'>
-                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-3)] py-[var(--space-12)] md:px-[var(--space-6)]'>
                         <div className={SECTION_HEAD}>
                             <h2 className={SECTION_TITLE}>Five tools, one account</h2>
                             <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
@@ -270,7 +270,7 @@ function Home({ setUser }) {
                 </section>
 
                 <section className='border-t border-[var(--color-divider)]'>
-                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-3)] py-[var(--space-12)] md:px-[var(--space-6)]'>
                         <div className={SECTION_HEAD}>
                             <h2 className={SECTION_TITLE}>A marked answer</h2>
                             <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
@@ -309,7 +309,7 @@ function Home({ setUser }) {
                 </section>
 
                 <section id="pricing" className='scroll-mt-[64px] border-t border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_45%,transparent)]'>
-                    <div className='mx-auto max-w-[1180px] px-[var(--space-4)] py-[var(--space-12)] md:px-[var(--space-6)]'>
+                    <div className='mx-auto max-w-[1180px] px-[var(--space-3)] py-[var(--space-12)] md:px-[var(--space-6)]'>
                         <div className={`${SECTION_HEAD} !mb-[var(--space-4)]`}>
                             <h2 className={SECTION_TITLE}>What things cost</h2>
                             <span className='h-px min-w-[var(--space-3)] flex-1 bg-[var(--color-divider)]' aria-hidden="true" />
@@ -356,7 +356,7 @@ function Home({ setUser }) {
             </main>
 
             <footer className='border-t border-[var(--ink-rule)] bg-[var(--color-ink)] text-[var(--ink-text-55)]'>
-                <div className='mx-auto flex max-w-[1180px] flex-wrap items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-5)] text-[12px] md:px-[var(--space-6)]'>
+                <div className='mx-auto flex max-w-[1180px] flex-wrap items-center gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-5)] text-[12px] md:px-[var(--space-6)]'>
                     <Logo size={20} />
                     <span>FresherAI</span>
                     <span className='flex-1' />

@@ -9,7 +9,7 @@ import { BUTTON, PRIMARY_BUTTON } from './styles.js'
  */
 function ImportBanner({ status, message, code, onCancel, onRetry, onQuickImport, onDismiss }) {
     return (
-        <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
+        <div className='px-[var(--space-3)] md:px-[var(--space-6)]'>
             <div role='status' aria-live='polite'>
                 {status === 'loading' && (
                     <div className='mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-55)] px-[var(--space-4)] py-[var(--space-3)]'>

@@ -74,7 +74,7 @@ function EmptyDashboard({ cost, balance, onCreate }) {
       <button
         type="button"
         onClick={onCreate}
-        className='cursor-pointer rounded-[4px] border border-[var(--color-accent)] px-[var(--space-4)] py-[var(--space-2)] font-display text-[14px] text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]'
+        className='min-h-[44px] cursor-pointer rounded-[4px] border border-[var(--color-accent)] px-[var(--space-4)] py-[var(--space-2)] font-display text-[14px] text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]'
       >
         Set up an interview
       </button>
@@ -96,14 +96,14 @@ function LoadFailure({ message, onRetry }) {
           <button
             type="button"
             onClick={onRetry}
-            className='cursor-pointer rounded-[4px] border border-[var(--color-accent)] px-[var(--space-3)] py-[6px] font-display text-[13px] text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]'
+            className='cursor-pointer rounded-[4px] border border-[var(--color-accent)] px-[var(--space-3)] py-[6px] font-display text-[13px] max-sm:min-h-11 text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]'
           >
             Try again
           </button>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className='cursor-pointer rounded-[4px] border border-[var(--color-divider)] px-[var(--space-3)] py-[6px] font-display text-[13px] hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]'
+            className='cursor-pointer rounded-[4px] border border-[var(--color-divider)] px-[var(--space-3)] py-[6px] font-display text-[13px] max-sm:min-h-11 hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]'
           >
             Reload the page
           </button>

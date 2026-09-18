@@ -54,7 +54,7 @@ function Segmented({ label, options, value, onChange }) {
                         role="radio"
                         aria-checked={value === option.value}
                         onClick={() => onChange(option.value)}
-                        className={`min-h-[38px] cursor-pointer px-[12px] py-[7px] text-[13px] ${index > 0 ? "border-l border-[var(--color-divider)]" : ""} ${
+                        className={`min-h-[38px] max-sm:min-h-11 cursor-pointer px-[12px] py-[7px] text-[13px] ${index > 0 ? "border-l border-[var(--color-divider)]" : ""} ${
                             value === option.value
                                 ? "text-[var(--color-accent-700)] shadow-[inset_0_0_0_1px_var(--color-accent)]"
                                 : "hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]"
@@ -77,7 +77,7 @@ function Switch({ checked, onChange, label }) {
             aria-checked={checked}
             aria-label={label}
             onClick={() => onChange(!checked)}
-            className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-[13px] border ${
+            className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-[13px] border after:absolute after:inset-x-0 after:-inset-y-[10px] after:content-[''] ${
                 checked
                     ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
                     : "border-[var(--color-divider)] bg-transparent"
@@ -185,7 +185,7 @@ function Step1setup({ user, setUser }) {
     const canStart = Boolean(role.trim()) && !starting && !uploading && !(useResume && !resume)
 
     return (
-        <div className='max-w-[1120px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
+        <div className='max-w-[1120px] px-[var(--space-3)] py-[var(--space-6)] md:p-[var(--space-8)]'>
 
             <header className='border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
                 <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>New mock interview</p>

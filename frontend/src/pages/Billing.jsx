@@ -242,7 +242,7 @@ function Billing({ user, setUser, onSignOut }) {
 
     return (
         <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
-            <div className='max-w-[1000px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
+            <div className='max-w-[1000px] px-[var(--space-3)] py-[var(--space-6)] md:p-[var(--space-8)]'>
                 {/* Arrived at from an action that could not be paid for: say which, and that nothing was taken. */}
                 {shortfall && (
                     <section className={`${NOTICE} mb-[var(--space-6)] flex flex-wrap items-start gap-[var(--space-3)]`}>
@@ -349,13 +349,20 @@ function Billing({ user, setUser, onSignOut }) {
                                 )}
                                 {rows.map((row) => (
                                     <tr key={row.action}>
-                                        <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>{row.label}</td>
+                                        <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>
+                                            {row.label}
+                                            {/* On a phone the table is two-line rows: where it is used goes under the name. */}
+                                            <span className='block text-[13px] text-[var(--text-60)] sm:hidden'>{row.where}</span>
+                                        </td>
                                         <td className='hidden border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)] text-[var(--text-60)] sm:table-cell'>{row.where}</td>
                                         <td className='tnum whitespace-nowrap border-b border-[var(--color-divider)] py-[var(--space-2)] text-right'>{row.coins}</td>
                                     </tr>
                                 ))}
                                 <tr>
-                                    <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>Everything else</td>
+                                    <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>
+                                        Everything else
+                                        <span className='block text-[13px] text-[var(--text-60)] sm:hidden'>Drafts, saved resumes, PDF and Word downloads, the keyword check</span>
+                                    </td>
                                     <td className='hidden border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)] text-[var(--text-60)] sm:table-cell'>
                                         Drafts, saved resumes, PDF and Word downloads, the keyword check
                                     </td>

@@ -75,7 +75,7 @@ function LegacyReport({ resume, onReplace, onUpgraded }) {
     ].filter(([, items]) => items?.length)
 
     return (
-        <div className='mx-auto max-w-[1280px] px-[var(--space-4)] py-[var(--space-6)] md:px-[var(--space-8)]'>
+        <div className='mx-auto max-w-[1280px] px-[var(--space-3)] py-[var(--space-6)] md:px-[var(--space-8)]'>
             <section className={NOTICE}>
                 <p className='m-0'>
                     <strong className='font-semibold'>
@@ -152,7 +152,7 @@ function ScorerReport({
 
     return (
         <div className='pb-[var(--space-10)]'>
-            <header className='flex flex-wrap items-end justify-between gap-[var(--space-6)] border-b border-[var(--color-divider)] px-[var(--space-4)] pb-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+            <header className='flex flex-wrap items-end justify-between gap-[var(--space-6)] border-b border-[var(--color-divider)] px-[var(--space-3)] pb-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
                 <div className='min-w-0'>
                     <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>
                         Resume analysis{analysedOn ? ` · ${analysedOn}` : ""}
@@ -181,7 +181,7 @@ function ScorerReport({
             </header>
 
             {(shownNotice || report?.truncated || report?.upgradedFromStoredText) && (
-                <div className='flex flex-col gap-[var(--space-2)] px-[var(--space-4)] pt-[var(--space-4)] md:px-[var(--space-8)]'>
+                <div className='flex flex-col gap-[var(--space-2)] px-[var(--space-3)] pt-[var(--space-4)] md:px-[var(--space-8)]'>
                     {shownNotice && (
                         <p role="status" className='m-0 rounded-[4px] border border-[var(--color-accent-500)] px-[var(--space-4)] py-[var(--space-2)] text-[13px] leading-[1.6]'>
                             {shownNotice}
@@ -206,7 +206,7 @@ function ScorerReport({
                         <ScoreHero report={report} />
                     </div>
 
-                    <div className='grid max-w-[1280px] items-start gap-[var(--space-8)] px-[var(--space-4)] pt-[var(--space-8)] md:px-[var(--space-8)] lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]'>
+                    <div className='grid max-w-[1280px] items-start gap-[var(--space-8)] px-[var(--space-3)] pt-[var(--space-8)] md:px-[var(--space-8)] lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]'>
                         <div className='min-w-0'>
                             <FixList report={report} onBalance={onBalance} />
                             <RoleSkills skills={report.skills} targetRole={report.targetRole} />
@@ -226,7 +226,7 @@ function ScorerReport({
             ) : (
                 <>
                     <LegacyReport resume={resume} onReplace={onReplace} onUpgraded={showUpgraded} />
-                    <div className='mx-auto max-w-[1280px] px-[var(--space-4)] md:px-[var(--space-8)]'>
+                    <div className='mx-auto max-w-[1280px] px-[var(--space-3)] md:px-[var(--space-8)]'>
                         <DeleteResume onDelete={onDelete} onDeleted={onDeleted} />
                     </div>
                 </>

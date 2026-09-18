@@ -14,7 +14,7 @@ const TONES = {
 
 function Banner({ role, tone, title, detail, problem, children }) {
     return (
-        <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
+        <div className='px-[var(--space-3)] md:px-[var(--space-6)]'>
             <div role={role}
                 className={`mt-[var(--space-3)] flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between ${TONES[tone]}`}>
                 <div className='min-w-0'>

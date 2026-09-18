@@ -505,12 +505,77 @@ function Step2interview({ interviewData, user }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft]);
 
+  /**
+   * Mic, camera and code. On a wide screen they sit under your own tile in the
+   * left column; on a phone they are pinned above Submit, as the spec asks.
+   * Only one copy is ever displayed, so assistive technology meets one.
+   */
+  const mediaControls = (
+    <>
+      <button
+        type="button"
+        onClick={toggleMic}
+        aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
+        aria-pressed={micOn}
+        title={micOn ? "Mute microphone" : "Unmute microphone"}
+        className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+          micOn
+            ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+            : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+        }`}
+      >
+        {showMicon ? (
+          <Mic size={15} strokeWidth={1.6} aria-hidden="true" />
+        ) : (
+          <MicOff size={15} strokeWidth={1.6} aria-hidden="true" />
+        )}
+        {micOn ? "Mic on" : "Mic off"}
+      </button>
+
+      <button
+        type="button"
+        onClick={toggleCamera}
+        aria-label={cameraOn ? "Turn camera off" : "Turn camera on"}
+        aria-pressed={cameraOn}
+        title={cameraOn ? "Turn camera off" : "Turn camera on"}
+        className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+          cameraOn
+            ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+            : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+        }`}
+      >
+        {cameraOn ? (
+          <Video size={15} strokeWidth={1.6} aria-hidden="true" />
+        ) : (
+          <VideoOff size={15} strokeWidth={1.6} aria-hidden="true" />
+        )}
+        Camera
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCodeOpen((was) => !was)}
+        aria-label={codeOpen ? "Back to your answer" : "Open code editor"}
+        aria-pressed={codeOpen}
+        title={codeOpen ? "Back to your answer" : "Open code editor"}
+        className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
+          codeOpen
+            ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
+            : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
+        }`}
+      >
+        <Code size={15} strokeWidth={1.6} aria-hidden="true" />
+        Code
+      </button>
+    </>
+  );
+
   return (
     <div className='flex min-h-screen flex-col bg-[var(--color-ink)] text-[var(--ink-text)]'>
 
       {/* ── header ───────────────────────────────────────────────── */}
-      <header className='flex flex-wrap items-center gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] px-[var(--space-6)] py-[var(--space-3)]'>
-        <div className='flex items-center gap-[var(--space-2)]'>
+      <header className='flex flex-wrap items-center gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] px-[var(--space-3)] py-[var(--space-3)] md:px-[var(--space-6)]'>
+        <div className='flex items-center gap-[var(--space-2)] max-md:hidden'>
           <span
             aria-hidden="true"
             className='grid h-[26px] w-[26px] place-items-center rounded-[2px] border border-[var(--color-accent-400)] font-display text-[15px] leading-none text-[var(--color-accent-300)]'
@@ -520,9 +585,14 @@ function Step2interview({ interviewData, user }) {
           <span className='font-display text-[16px] font-semibold tracking-[-0.01em]'>FresherAI</span>
         </div>
 
-        <span className='h-5 w-px bg-[rgba(243,242,242,0.18)]' aria-hidden="true" />
+        <span className='h-5 w-px bg-[rgba(243,242,242,0.18)] max-md:hidden' aria-hidden="true" />
 
-        <div className='flex min-w-0 flex-1 flex-wrap items-baseline gap-[var(--space-2)]'>
+        {/* On a phone the header carries the count; the role and type are left to the setup screen. */}
+        <span className='flex-1 whitespace-nowrap text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-300)] md:hidden'>
+          Question {currentIndex + 1} of {interviewData.totalQuestions}
+        </span>
+
+        <div className='flex min-w-0 flex-1 flex-wrap items-baseline gap-[var(--space-2)] max-md:hidden'>
           <span className='text-[13px] text-[var(--ink-text-60)]'>
             {interviewData.type === "hr" ? "HR interview" : "Technical interview"}
           </span>
@@ -539,7 +609,7 @@ function Step2interview({ interviewData, user }) {
           <button
             type="button"
             onClick={() => navigate("/dashboard")}
-            className='cursor-pointer whitespace-nowrap rounded-[4px] border border-[rgba(243,242,242,0.25)] px-[var(--space-3)] py-[var(--space-2)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
+            className='cursor-pointer whitespace-nowrap rounded-[4px] border border-[rgba(243,242,242,0.25)] px-[var(--space-3)] py-[var(--space-2)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)] max-md:min-h-11'
           >
             End session
           </button>
@@ -549,8 +619,8 @@ function Step2interview({ interviewData, user }) {
       <main className='grid flex-1 items-stretch lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]'>
 
         {/* ── left: the interviewer, and your own controls ────────── */}
-        <section className='flex flex-col gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] p-[var(--space-6)] lg:border-b-0 lg:border-r'>
-          <figure className='relative m-0'>
+        <section className='flex flex-col gap-[var(--space-4)] border-b border-[rgba(243,242,242,0.14)] p-[var(--space-6)] max-md:flex-row max-md:items-center max-md:p-[var(--space-3)] lg:border-b-0 lg:border-r'>
+          <figure className='relative m-0 max-md:flex max-md:items-center max-md:gap-[var(--space-2)]'>
             <video
               src={videoSource}
               ref={aiVideoRef}
@@ -558,12 +628,12 @@ function Step2interview({ interviewData, user }) {
               playsInline
               preload="auto"
               loop
-              className='aspect-[4/3] w-full rounded-[2px] border border-[rgba(243,242,242,0.18)] object-cover'
+              className='aspect-[4/3] w-full rounded-[2px] border border-[rgba(243,242,242,0.18)] object-cover max-md:aspect-square max-md:h-[56px] max-md:w-[56px]'
               style={{ filter: "sepia(0.18) saturate(0.85) contrast(1.05)" }}
             />
 
             {isAIPlaying && (
-              <div className='absolute bottom-[var(--space-3)] left-[var(--space-3)] inline-flex items-center gap-[6px] rounded-[2px] border border-[var(--color-accent-700)] bg-[rgba(26,25,24,0.82)] px-[var(--space-2)] py-[4px]'>
+              <div className='absolute bottom-[var(--space-3)] left-[var(--space-3)] max-md:static inline-flex items-center gap-[6px] rounded-[2px] border border-[var(--color-accent-700)] bg-[rgba(26,25,24,0.82)] px-[var(--space-2)] py-[4px]'>
                 <span className='motion-keep inline-flex h-[11px] items-end gap-[2px]' aria-hidden="true">
                   {[1, 2, 3].map((bar) => (
                     <i
@@ -587,14 +657,14 @@ function Step2interview({ interviewData, user }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className='m-0 border-l border-[var(--color-accent-500)] pl-[var(--space-3)] text-[14px] italic leading-[1.7] text-[var(--ink-text-78)]'
+                className='m-0 border-l border-[var(--color-accent-500)] pl-[var(--space-3)] text-[14px] italic leading-[1.7] text-[var(--ink-text-78)] max-md:hidden'
               >
                 {subtitle}
               </motion.p>
             )}
           </AnimatePresence>
 
-          <div className='mt-auto flex flex-col gap-[var(--space-3)]'>
+          <div className='mt-auto flex flex-col gap-[var(--space-3)] max-md:ml-auto max-md:mt-0'>
             <div className='flex items-center gap-[var(--space-3)]'>
               {cameraOn ? (
                 <video
@@ -612,7 +682,7 @@ function Step2interview({ interviewData, user }) {
                 </span>
               )}
 
-              <span className='flex min-w-0 flex-1 flex-col'>
+              <span className='flex min-w-0 flex-1 flex-col max-md:hidden'>
                 <span className='truncate text-[13px]'>{user?.name ?? "You"}</span>
                 <span className='text-[11px] text-[var(--ink-text-50)]'>
                   {cameraOn ? "Camera on" : "Camera off"}
@@ -622,71 +692,15 @@ function Step2interview({ interviewData, user }) {
               </span>
             </div>
 
-            <div className='flex gap-[var(--space-2)]'>
-              <button
-                type="button"
-                onClick={toggleMic}
-                aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
-                aria-pressed={micOn}
-                title={micOn ? "Mute microphone" : "Unmute microphone"}
-                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
-                  micOn
-                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
-                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
-                }`}
-              >
-                {showMicon ? (
-                  <Mic size={15} strokeWidth={1.6} aria-hidden="true" />
-                ) : (
-                  <MicOff size={15} strokeWidth={1.6} aria-hidden="true" />
-                )}
-                {micOn ? "Mic on" : "Mic off"}
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleCamera}
-                aria-label={cameraOn ? "Turn camera off" : "Turn camera on"}
-                aria-pressed={cameraOn}
-                title={cameraOn ? "Turn camera off" : "Turn camera on"}
-                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
-                  cameraOn
-                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
-                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
-                }`}
-              >
-                {cameraOn ? (
-                  <Video size={15} strokeWidth={1.6} aria-hidden="true" />
-                ) : (
-                  <VideoOff size={15} strokeWidth={1.6} aria-hidden="true" />
-                )}
-                Camera
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCodeOpen((was) => !was)}
-                aria-label={codeOpen ? "Back to your answer" : "Open code editor"}
-                aria-pressed={codeOpen}
-                title={codeOpen ? "Back to your answer" : "Open code editor"}
-                className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border px-[var(--space-2)] font-display text-[12px] ${
-                  codeOpen
-                    ? "border-[var(--color-accent-600)] bg-[var(--ink-accent-tint)] text-[var(--color-accent-200)]"
-                    : "border-[rgba(243,242,242,0.22)] text-[var(--ink-text-72)] hover:bg-[rgba(243,242,242,0.07)]"
-                }`}
-              >
-                <Code size={15} strokeWidth={1.6} aria-hidden="true" />
-                Code
-              </button>
-            </div>
+            <div className='flex gap-[var(--space-2)] max-md:hidden'>{mediaControls}</div>
           </div>
         </section>
 
         {/* ── right: the question, and your answer ────────────────── */}
-        <section className='relative flex flex-col gap-[var(--space-4)] overflow-hidden p-[var(--space-4)] sm:p-[var(--space-8)]'>
+        <section className='relative flex flex-col gap-[var(--space-4)] p-[var(--space-3)] md:overflow-hidden md:p-[var(--space-8)]'>
           <span
             aria-hidden="true"
-            className='tnum pointer-events-none absolute right-[var(--space-6)] top-[-18px] hidden font-display text-[190px] font-normal leading-none text-[var(--color-accent)] opacity-10 sm:block'
+            className='tnum pointer-events-none absolute right-[var(--space-6)] top-[-18px] hidden font-display text-[190px] font-normal leading-none text-[var(--color-accent)] opacity-10 md:block'
           >
             {String(currentIndex + 1).padStart(2, "0")}
           </span>
@@ -699,7 +713,7 @@ function Step2interview({ interviewData, user }) {
             className='relative'
           >
             {/* The count is the progress, which is why the progress bar is gone. */}
-            <div className='mb-[var(--space-3)] flex items-center gap-[var(--space-3)]'>
+            <div className='mb-[var(--space-3)] flex items-center gap-[var(--space-3)] max-md:hidden'>
               <span className='whitespace-nowrap text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-300)]'>
                 Question {currentIndex + 1} of {interviewData.totalQuestions}
               </span>
@@ -713,6 +727,12 @@ function Step2interview({ interviewData, user }) {
               {question.question}
             </h1>
           </motion.div>
+
+          {subtitle && (
+            <p className='relative m-0 border-l border-[var(--color-accent-500)] pl-[var(--space-3)] text-[14px] italic leading-[1.7] text-[var(--ink-text-78)] md:hidden'>
+              {subtitle}
+            </p>
+          )}
 
           {codeOpen ? (
             <CodeEditor onSubmitCode={handleSubmitCode} />
@@ -765,7 +785,7 @@ function Step2interview({ interviewData, user }) {
                   type="button"
                   onClick={submitAgain}
                   disabled={loading}
-                  className='min-h-[36px] cursor-pointer rounded-[4px] border border-[var(--color-accent-500)] bg-[rgba(182,130,53,0.14)] px-[var(--space-3)] font-display text-[13px] font-semibold text-[var(--color-accent-200)] hover:bg-[rgba(182,130,53,0.22)] disabled:cursor-not-allowed disabled:opacity-45'
+                  className='min-h-[36px] max-md:min-h-11 cursor-pointer rounded-[4px] border border-[var(--color-accent-500)] bg-[rgba(182,130,53,0.14)] px-[var(--space-3)] font-display text-[13px] font-semibold text-[var(--color-accent-200)] hover:bg-[rgba(182,130,53,0.22)] disabled:cursor-not-allowed disabled:opacity-45'
                 >
                   {loading ? "Submitting…" : "Submit again"}
                 </button>
@@ -773,7 +793,7 @@ function Step2interview({ interviewData, user }) {
                   <button
                     type="button"
                     onClick={copyAnswer}
-                    className='min-h-[36px] cursor-pointer rounded-[4px] border border-[var(--ink-rule-strong)] px-[var(--space-3)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
+                    className='min-h-[36px] max-md:min-h-11 cursor-pointer rounded-[4px] border border-[var(--ink-rule-strong)] px-[var(--space-3)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
                   >
                     {copied ? "Copied" : "Copy my answer"}
                   </button>
@@ -815,7 +835,9 @@ function Step2interview({ interviewData, user }) {
             )}
           </AnimatePresence>
 
-          <div className='relative flex max-w-[760px] flex-wrap items-center justify-between gap-[var(--space-4)] border-t border-[rgba(243,242,242,0.16)] pt-[var(--space-3)]'>
+          <div className='relative flex max-w-[760px] flex-wrap items-center justify-between gap-[var(--space-4)] border-t border-[rgba(243,242,242,0.16)] pt-[var(--space-3)] max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-[var(--space-3)] max-md:gap-[var(--space-2)] max-md:bg-[var(--color-ink)] max-md:px-[var(--space-3)] max-md:pb-[var(--space-3)]'>
+            <div className='flex w-full gap-[var(--space-2)] md:hidden'>{mediaControls}</div>
+
             <span className='hidden text-[12px] text-[var(--ink-text-55)] sm:block'>
               Press{" "}
               <span className='rounded-[2px] border border-[rgba(243,242,242,0.25)] px-[5px] py-[1px] text-[11px]'>
@@ -828,7 +850,7 @@ function Step2interview({ interviewData, user }) {
               {" to submit"}
             </span>
 
-            <div className='ml-auto flex items-center gap-[var(--space-3)]'>
+            <div className='ml-auto flex items-center gap-[var(--space-3)] max-md:w-full'>
               <button
                 type="button"
                 onClick={skipQuestion}
@@ -842,7 +864,7 @@ function Step2interview({ interviewData, user }) {
                 type="button"
                 onClick={submit}
                 disabled={loading || !answer.trim()}
-                className='flex min-h-[44px] cursor-pointer items-center gap-[6px] rounded-[4px] border border-[var(--color-accent-500)] px-[var(--space-4)] font-display text-[14px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)] disabled:opacity-45'
+                className='flex min-h-[44px] cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border border-[var(--color-accent-500)] px-[var(--space-4)] font-display text-[14px] text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)] disabled:opacity-45 max-md:min-h-[48px] max-md:flex-1'
               >
                 {loading ? "Submitting…" : "Submit answer"}
                 {!loading && <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />}
