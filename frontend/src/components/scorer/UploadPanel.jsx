@@ -1,15 +1,19 @@
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
-import { motion, useReducedMotion } from 'motion/react'
-import { FiCheck, FiLoader, FiUploadCloud } from 'react-icons/fi'
+import { Check, Upload } from 'lucide-react'
 import { uploadResume } from '../../apis/resume.api'
 import { costLabel, usePricing } from '../../hooks/usePricing'
 import { setResume } from '../../redux/resumeSlice'
 import { errorMessage, isInsufficientCoins } from '../../utils/axios'
+import { button, FIELD_LABEL, INPUT } from '../controls'
 import { ANALYSIS_STAGES, fileProblem, stageAt } from './reportView'
 
-/** Where the analysis is, so a 10–60 second wait doesn't look frozen. */
+/**
+ * Marking takes up to a minute, so the wait names its steps: an ink panel with
+ * a 2px progress rule and a four-item checklist — done items checked in
+ * accent-300, the current one in accent-200, the rest faded.
+ */
 function Progress({ startedAt }) {
     const [now, setNow] = useState(() => Date.now())
 
@@ -19,25 +23,46 @@ function Progress({ startedAt }) {
     }, [])
 
     const current = stageAt(now - startedAt)
+    const width = `${((current + 1) / ANALYSIS_STAGES.length) * 100}%`
 
     return (
-        <ol aria-live="polite" className='mt-5 space-y-2'>
-            {ANALYSIS_STAGES.map((stage, index) => {
-                const done = index < current
-                const active = index === current
+        <div className='rounded-[4px] bg-[var(--color-ink)] p-[var(--space-6)] text-[var(--ink-text)]'>
+            <p className='m-0 font-display text-[19px] font-semibold'>Marking your resume</p>
 
-                return (
-                    <li key={stage.label} className={`flex items-center gap-2.5 text-sm ${done || active ? "text-white" : "text-white/55"}`}>
-                        {done
-                            ? <FiCheck aria-hidden="true" className='text-green-400' />
-                            : active
-                                ? <FiLoader aria-hidden="true" className='motion-safe:animate-spin' />
-                                : <span aria-hidden="true" className='inline-block h-3.5 w-3.5 rounded-full border border-white/30' />}
-                        <span>{stage.label}{active ? "…" : ""}</span>
-                    </li>
-                )
-            })}
-        </ol>
+            <div className='mt-[var(--space-3)] h-[2px] bg-[rgba(243,242,242,0.18)]' aria-hidden="true">
+                <div className='h-[2px] bg-[var(--color-accent)] transition-[width] duration-200 ease-out' style={{ width }} />
+            </div>
+
+            <ol aria-live="polite" className='m-0 mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-2)] p-0 text-[14px]'>
+                {ANALYSIS_STAGES.map((stage, index) => {
+                    const done = index < current
+                    const active = index === current
+
+                    return (
+                        <li
+                            key={stage.label}
+                            className={`flex items-center gap-[var(--space-2)] ${
+                                done ? "text-[var(--color-accent-300)]" : active ? "text-[var(--color-accent-200)]" : "text-[var(--ink-text-45)]"
+                            }`}
+                        >
+                            {done ? (
+                                <Check size={14} strokeWidth={2} aria-hidden="true" />
+                            ) : (
+                                <span aria-hidden="true" className='inline-block w-[14px] text-center'>·</span>
+                            )}
+                            <span>
+                                {stage.label}
+                                {active ? "…" : ""}
+                            </span>
+                        </li>
+                    )
+                })}
+            </ol>
+
+            <p className='m-0 mt-[var(--space-4)] border-t border-[var(--ink-rule)] pt-[var(--space-3)] text-[12px] text-[var(--ink-text-55)]'>
+                Any charge is held, and refunded in full if this fails.
+            </p>
+        </div>
     )
 }
 
@@ -45,7 +70,6 @@ function Progress({ startedAt }) {
 function UploadPanel({ defaultRole = "", hasExisting = false, onCancel, onUploaded, onBalance }) {
     const dispatch = useDispatch()
     const pricing = usePricing()
-    const reduceMotion = useReducedMotion()
 
     const roleId = useId()
     const fileId = useId()
@@ -97,86 +121,98 @@ function UploadPanel({ defaultRole = "", hasExisting = false, onCancel, onUpload
     }
 
     return (
-        <section className='flex min-h-[calc(100dvh-3rem)] items-center justify-center px-4 py-10'>
-            <motion.form
-                onSubmit={submit}
-                noValidate
-                initial={reduceMotion ? false : { y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className='w-full max-w-md rounded-3xl bg-[#0A0A0A] p-5 text-white shadow-[0_12px_40px_rgba(0,0,0,0.18)] sm:p-7'>
+        <section className='mx-auto w-full max-w-[620px] px-[var(--space-4)] py-[var(--space-8)] md:py-[var(--space-10)]'>
+            <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>Resume scorer</p>
+            <h1 className='m-0 font-display text-[30px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[34px]'>
+                {hasExisting ? "Upload a new version" : "Add a resume to score it"}
+            </h1>
+            <p className='m-0 mt-[var(--space-2)] max-w-[56ch] text-[15px] leading-[1.75] text-[var(--text-70)]'>
+                Marked out of 100 for fresher and entry-level roles, with the exact lines to fix.
+                {Number.isFinite(pricing["resume-analysis"]?.coins) ? ` The report costs ${pricing["resume-analysis"].coins} coins; ` : " "}
+                the same file for the same role again is free.
+            </p>
 
-                <h1 className='text-xl font-bold'>{hasExisting ? "Upload a new version" : "Upload your resume"}</h1>
-                <p className='mt-1 text-sm leading-6 text-white/65'>
-                    Marked out of 100 for fresher and entry-level roles, with the exact lines to fix.
-                </p>
-
-                <label htmlFor={roleId} className='mt-5 block text-xs font-semibold uppercase tracking-wide text-white/70'>
-                    Target role <span className='font-normal normal-case text-white/60'>(optional)</span>
-                </label>
-                <input
-                    id={roleId}
-                    value={targetRole}
-                    onChange={(event) => setTargetRole(event.target.value)}
-                    maxLength={120}
-                    disabled={loading}
-                    autoComplete="off"
-                    placeholder='e.g. Full Stack Developer'
-                    className='mt-1.5 h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 text-sm text-white placeholder-white/40 outline-none transition focus:border-white/60 disabled:opacity-60'
-                />
-                <p className='mt-1 text-xs leading-5 text-white/60'>Skills are judged against this role. Leave it blank to use the role your resume fits best.</p>
-
-                <label
-                    htmlFor={fileId}
-                    onDragOver={(event) => {
-                        event.preventDefault()
-                        setDragging(true)
-                    }}
-                    onDragLeave={() => setDragging(false)}
-                    onDrop={(event) => {
-                        event.preventDefault()
-                        setDragging(false)
-                        if (!loading) choose(event.dataTransfer.files?.[0])
-                    }}
-                    className={`mt-5 flex h-40 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 text-center transition has-[:focus-visible]:border-white ${dragging || file ? "border-white/50 bg-white/[0.07]" : "border-white/20 bg-white/[0.03] hover:border-white/35"} ${loading ? "pointer-events-none opacity-60" : ""}`}>
-                    <FiUploadCloud aria-hidden="true" className={`mb-2.5 text-4xl ${file ? "text-white" : "text-white/55"}`} />
-                    <span className='text-sm font-medium text-white/90 [overflow-wrap:anywhere]'>{file ? file.name : "Click to choose, or drop your PDF here"}</span>
-                    <span className='mt-1 text-xs text-white/60'>PDF only · up to 20 MB · text-based, not a scan</span>
-                    <input
-                        id={fileId}
-                        type='file'
-                        accept='.pdf,application/pdf'
-                        className='sr-only'
-                        disabled={loading}
-                        aria-describedby={error ? errorId : undefined}
-                        onChange={(event) => choose(event.target.files?.[0])}
-                    />
-                </label>
-
-                {error && (
-                    <p id={errorId} role="alert" className='mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200'>
-                        {error.message}
-                        {error.needsCoins && <> <Link to="/billing" className='font-semibold text-white underline underline-offset-2'>Buy coins</Link></>}
-                    </p>
-                )}
-
-                {loading ? (
+            {loading ? (
+                <div className='mt-[var(--space-6)]'>
                     <Progress startedAt={startedAt} />
-                ) : (
-                    <button type="submit" disabled={!file}
-                        className='mt-5 h-11 w-full rounded-xl bg-white text-sm font-semibold text-[#0A0A0A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40'>
-                        {`Analyze resume${costLabel(pricing["resume-analysis"]?.coins)}`}
-                    </button>
-                )}
+                </div>
+            ) : (
+                <form onSubmit={submit} noValidate className='mt-[var(--space-6)] flex flex-col gap-[var(--space-5)]'>
+                    <div>
+                        <label htmlFor={roleId} className={FIELD_LABEL}>
+                            Target role <span className='normal-case tracking-normal text-[var(--text-50)]'>(optional)</span>
+                        </label>
+                        <input
+                            id={roleId}
+                            value={targetRole}
+                            onChange={(event) => setTargetRole(event.target.value)}
+                            maxLength={120}
+                            autoComplete="off"
+                            placeholder='e.g. Full Stack Developer'
+                            className={`${INPUT} min-h-[44px] text-[16px]`}
+                        />
+                        <p className='m-0 mt-[6px] text-[12px] text-[var(--text-55)]'>
+                            Skills are judged against this role. Leave it blank to use the role your resume fits best.
+                        </p>
+                    </div>
 
-                <p className='mt-2 text-center text-xs text-white/60'>Uploading the same file for the same role again is free.</p>
+                    <label
+                        htmlFor={fileId}
+                        onDragOver={(event) => {
+                            event.preventDefault()
+                            setDragging(true)
+                        }}
+                        onDragLeave={() => setDragging(false)}
+                        onDrop={(event) => {
+                            event.preventDefault()
+                            setDragging(false)
+                            choose(event.dataTransfer.files?.[0])
+                        }}
+                        className={`flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-[4px] border border-dashed px-[var(--space-4)] text-center has-[:focus-visible]:border-[var(--color-accent)] ${
+                            dragging || file
+                                ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_6%,transparent)]"
+                                : "border-[color-mix(in_srgb,var(--color-text)_30%,transparent)] hover:border-[var(--color-accent)]"
+                        }`}
+                    >
+                        <Upload size={22} strokeWidth={1.5} aria-hidden="true" className='mb-[var(--space-2)] text-[var(--color-accent-700)]' />
+                        <span className='text-[15px] [overflow-wrap:anywhere]'>{file ? file.name : "Drop a PDF here, or choose a file"}</span>
+                        <span className='mt-[var(--space-1)] text-[12px] text-[var(--text-55)]'>
+                            PDF up to 20 MB · text is read on upload · scanned pages cannot be marked
+                        </span>
+                        <input
+                            id={fileId}
+                            type='file'
+                            accept='.pdf,application/pdf'
+                            className='sr-only'
+                            aria-describedby={error ? errorId : undefined}
+                            onChange={(event) => choose(event.target.files?.[0])}
+                        />
+                    </label>
 
-                {hasExisting && !loading && (
-                    <button type="button" onClick={onCancel} className='mt-3 w-full text-center text-sm text-white/70 hover:text-white'>
-                        Cancel and keep my current report
-                    </button>
-                )}
-            </motion.form>
+                    {error && (
+                        <p id={errorId} role="alert" className='m-0 border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[14px] leading-[1.6] text-[var(--color-accent-800)]'>
+                            {error.message}
+                            {error.needsCoins && (
+                                <>
+                                    {" "}
+                                    <Link to="/billing" className='font-semibold text-[var(--color-accent-700)] underline underline-offset-2'>Buy coins</Link>
+                                </>
+                            )}
+                        </p>
+                    )}
+
+                    <div className='flex flex-wrap items-center gap-[var(--space-3)]'>
+                        <button type="submit" disabled={!file} className={button("primary")}>
+                            {`Analyse resume${costLabel(pricing["resume-analysis"]?.coins)}`}
+                        </button>
+                        {hasExisting && (
+                            <button type="button" onClick={onCancel} className={button("ghost")}>
+                                Cancel and keep my current report
+                            </button>
+                        )}
+                    </div>
+                </form>
+            )}
         </section>
     )
 }

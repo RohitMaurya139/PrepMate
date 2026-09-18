@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { motion } from "motion/react"
 import { useDispatch, useSelector } from 'react-redux'
-import { FiStar } from 'react-icons/fi'
+import { Star } from 'lucide-react'
 import { getLibraryResume } from '../apis/resume.api'
+import AppShell from '../components/AppShell'
+import { button } from '../components/controls'
 import ResumeSwitcher from '../components/resumeLibrary/ResumeSwitcher'
 import { MAX_RESUMES, selectedResumeId } from '../components/resumeLibrary/libraryFormat'
 import { useResumeLibrary } from '../components/resumeLibrary/useResumeLibrary'
@@ -13,34 +13,13 @@ import UploadPanel from '../components/scorer/UploadPanel'
 import { setResume } from '../redux/resumeSlice'
 import { errorMessage } from '../utils/axios'
 
-const CHIP = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm'
-
-const Navbar = ({ label }) => {
-    const navigate = useNavigate()
-    return (
-        <motion.nav
-            initial={{ y: -60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className='fixed inset-x-0 top-0 z-20 border-b border-black/8 bg-white/80 backdrop-blur-xl'>
-            <div className='mx-auto flex h-12 max-w-7xl items-center justify-start px-3 sm:px-5'>
-                <button type="button" onClick={() => navigate("/dashboard")}
-                    className='flex cursor-pointer items-center gap-1.5'>
-                    <span className='text-sm font-extrabold sm:text-base text-[#0A0A0A]'>FresherAI</span>
-                    <span className='hidden rounded bg-black/5 px-1.5 py-0.5 text-[10px] text-black/50 sm:block'>{label}</span>
-                </button>
-            </div>
-        </motion.nav>
-    )
-}
-
 /**
  * The resume scorer: every resume in the library, the marking-scheme report
  * for the selected one (or the offer to score it), and the upload form. The
  * service charges analyses itself (refunding failures), reuses a saved report
  * for identical text, and returns the new balance.
  */
-function Scorer({ setUser }) {
+function Scorer({ user, setUser, onSignOut }) {
     const dispatch = useDispatch()
     const library = useResumeLibrary()
     const { resume: defaultResume } = useSelector((state) => state.resume)
@@ -153,13 +132,20 @@ function Scorer({ setUser }) {
     let content
 
     if (!library.loaded) {
-        content = <p role="status" className='px-4 pt-10 text-center text-sm text-black/60'>Loading your resumes…</p>
+        content = (
+            <div aria-busy="true" aria-label="Loading your resumes" className='px-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+                <div className='skeleton h-[11px] w-[160px]' />
+                <div className='skeleton mt-[var(--space-2)] h-[30px] w-[320px] max-w-full' />
+                <div className='skeleton mt-[var(--space-6)] h-[200px] w-full' />
+            </div>
+        )
     } else if (library.loadError && library.items.length === 0) {
         content = (
-            <div className='mx-auto max-w-md px-4 pt-10 text-center'>
-                <p role="alert" className='text-sm text-red-700'>{errorMessage(library.loadError, "Your resumes couldn't be loaded.")}</p>
-                <button type="button" onClick={refreshList}
-                    className='mt-3 inline-flex min-h-10 items-center rounded-lg border border-black/15 px-3.5 text-sm font-semibold transition hover:border-black/40'>
+            <div className='mx-auto max-w-[480px] px-[var(--space-4)] pt-[var(--space-10)] text-center'>
+                <p role="alert" className='m-0 text-[15px] leading-[1.7] text-[var(--text-70)]'>
+                    {errorMessage(library.loadError, "Your resumes couldn't be loaded.")}
+                </p>
+                <button type="button" onClick={refreshList} className={`${button("primary", "sm")} mt-[var(--space-3)]`}>
                     Try again
                 </button>
             </div>
@@ -177,25 +163,22 @@ function Scorer({ setUser }) {
     } else {
         content = (
             <>
-                <div className='mx-auto max-w-6xl px-4 pt-6 sm:px-6'>
-                    <div className='flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between'>
-                        <div className='min-w-0 flex-1'>
-                            <ResumeSwitcher items={library.items} selectedId={selectedId} onSelect={select} />
-                        </div>
+                <div className='flex flex-col gap-[var(--space-3)] border-b border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-8)] lg:flex-row lg:items-end lg:justify-between'>
+                    <ResumeSwitcher items={library.items} selectedId={selectedId} onSelect={select} />
 
-                        {selectedItem && !unscored && (selectedItem.isDefault ? (
-                            <p className={`${CHIP} bg-black/5 text-black/70`}>
-                                <FiStar aria-hidden="true" /> Used for interviews and roadmaps
-                            </p>
-                        ) : (
-                            <button type="button" onClick={makeSelectedDefault} disabled={switching}
-                                className={`${CHIP} border border-black/15 bg-white font-semibold text-[#0A0A0A] transition hover:border-black/40 disabled:cursor-not-allowed disabled:opacity-60`}>
-                                <FiStar aria-hidden="true" /> {switching ? "Switching…" : "Use for interviews and roadmaps"}
-                            </button>
-                        ))}
-                    </div>
+                    {selectedItem && !unscored && (selectedItem.isDefault ? (
+                        <p className='m-0 inline-flex items-center gap-[6px] text-[13px] text-[var(--text-60)]'>
+                            <Star size={14} strokeWidth={1.5} className='text-[var(--color-accent-700)]' aria-hidden="true" /> Used for interviews and roadmaps
+                        </p>
+                    ) : (
+                        <button type="button" onClick={makeSelectedDefault} disabled={switching} className={button("secondary", "sm")}>
+                            <Star size={14} strokeWidth={1.5} aria-hidden="true" /> {switching ? "Switching…" : "Use for interviews and roadmaps"}
+                        </button>
+                    ))}
 
-                    {actionError && <p role="alert" className='mt-2 text-sm text-red-700'>{actionError}</p>}
+                    {actionError && (
+                        <p role="alert" className='m-0 text-[13px] text-[var(--color-accent-800)] lg:basis-full'>{actionError}</p>
+                    )}
                 </div>
 
                 {unscored ? (
@@ -212,6 +195,8 @@ function Scorer({ setUser }) {
                     <ScorerReport
                         key={selectedId}
                         resume={selectedResume}
+                        title={selectedItem?.label}
+                        resumeCount={library.items.length}
                         notice={notice}
                         canUploadAnother={canUploadAnother}
                         onReplace={startReplacing}
@@ -221,21 +206,23 @@ function Scorer({ setUser }) {
                         onBalance={applyBalance}
                     />
                 ) : detailError ? (
-                    <p role="alert" className='mx-auto max-w-6xl px-4 pt-6 text-sm text-red-700 sm:px-6'>
+                    <p role="alert" className='m-0 px-[var(--space-4)] pt-[var(--space-6)] text-[14px] text-[var(--color-accent-800)] md:px-[var(--space-8)]'>
                         {errorMessage(detailError, "This resume couldn't be loaded. Please try again.")}
                     </p>
                 ) : (
-                    <p role="status" className='mx-auto max-w-6xl px-4 pt-6 text-sm text-black/60 sm:px-6'>Loading this resume…</p>
+                    <div aria-busy="true" aria-label="Loading this resume" className='px-[var(--space-4)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+                        <div className='skeleton h-[30px] w-[320px] max-w-full' />
+                        <div className='skeleton mt-[var(--space-4)] h-[220px] w-full' />
+                    </div>
                 )}
             </>
         )
     }
 
     return (
-        <div className='min-h-screen bg-white text-[#0A0A0A]'>
-            <Navbar label="Resume Scorer" />
-            <main className='pt-12'>{content}</main>
-        </div>
+        <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
+            {content}
+        </AppShell>
     )
 }
 

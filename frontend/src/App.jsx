@@ -115,24 +115,24 @@ function App() {
           element={protectedRoute(<Dashboard user={user} setUser={setUser} onSignOut={handleSignOut} />)}
         />
 
-        <Route path="/scorer" element={protectedRoute(<Scorer user={user} setUser={setUser} />)} />
+        <Route path="/scorer" element={protectedRoute(<Scorer user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
-        <Route path="/jd-match" element={protectedRoute(<JdMatch user={user} setUser={setUser} />)} />
+        <Route path="/jd-match" element={protectedRoute(<JdMatch user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
-        <Route path="/resume" element={protectedRoute(<ResumeBuilder user={user} setUser={setUser} />)} />
+        <Route path="/resume" element={protectedRoute(<ResumeBuilder user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
-        <Route path="/interview" element={protectedRoute(<InterviewStart user={user} setUser={setUser} />)} />
+        <Route path="/interview" element={protectedRoute(<InterviewStart user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
-        <Route path="/interview/:id" element={protectedRoute(<InterviewPage user={user} setUser={setUser} />)} />
+        <Route path="/interview/:id" element={protectedRoute(<InterviewPage user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
         <Route
           path="/interview/:id/report"
-          element={protectedRoute(<InterviewReport user={user} setUser={setUser} />)}
+          element={protectedRoute(<InterviewReport user={user} setUser={setUser} onSignOut={handleSignOut} />)}
         />
 
-        <Route path="/roadmap" element={protectedRoute(<Roadmap user={user} setUser={setUser} />)} />
+        <Route path="/roadmap" element={protectedRoute(<Roadmap user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
-        <Route path="/billing" element={protectedRoute(<Billing user={user} setUser={setUser} />)} />
+        <Route path="/billing" element={protectedRoute(<Billing user={user} setUser={setUser} onSignOut={handleSignOut} />)} />
 
         {/* Anything else goes home rather than rendering a blank page. */}
         <Route path="*" element={<Navigate to={user ? '/dashboard' : '/'} replace />} />

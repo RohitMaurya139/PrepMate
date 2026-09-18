@@ -131,3 +131,37 @@ test("the writing assistant is offered only for quoted summary, experience or pr
     education: "B.Tech, CSE, SPPU",
   });
 });
+
+import { bandNote, pagesLabel, passLabel, topFixCount } from "./reportView.js";
+
+test("the checks panel heads its list with passes out of the total", () => {
+  assert.equal(passLabel({ fail: 1, warn: 1, pass: 9 }), "9 of 11 pass");
+  assert.equal(passLabel({ fail: 0, warn: 0, pass: 7 }), "7 of 7 pass");
+});
+
+test("the band note points at the next band, or says this is the top one", () => {
+  assert.equal(bandNote("Good"), "Interview-ready starts at 85");
+  assert.equal(bandNote("Needs work"), "Interview-ready starts at 85");
+  assert.equal(bandNote("Interview-ready"), "The top band, from 85");
+});
+
+test("the projection counts only the fixes actually listed", () => {
+  assert.equal(topFixCount([1, 2, 3]), 3);
+  assert.equal(topFixCount([1, 2, 3, 4, 5, 6, 7]), 5);
+  assert.equal(topFixCount([]), 0);
+});
+
+test("the page count reads as words, and disappears when it is unknown", () => {
+  assert.equal(pagesLabel(1), "one page");
+  assert.equal(pagesLabel(2), "two pages");
+  assert.equal(pagesLabel(null), "", "a re-score from stored text has no page count");
+  assert.equal(pagesLabel(0), "");
+});
+
+import { formatDay, formatLongDay } from "./reportView.js";
+
+test("dates read '16 Sep' and '16 September', never Intl's 'Sept'", () => {
+  assert.equal(formatDay("2026-09-16T12:00:00Z"), "16 Sep");
+  assert.equal(formatLongDay("2026-09-16T12:00:00Z"), "16 September");
+  assert.equal(formatDay("not a date"), "");
+});

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { profileRows } from './reportView'
-import { PANEL, PANEL_HEADER, PANEL_TITLE } from './ui'
+import SectionHeading from '../SectionHeading'
 
 /** What the scorer extracted, so a misread resume is noticed instead of silently scored. */
 function ParsedProfile({ profile }) {
@@ -9,22 +9,28 @@ function ParsedProfile({ profile }) {
     if (!rows.length) return null
 
     return (
-        <section aria-labelledby="parsed-heading" className={PANEL}>
-            <div className={PANEL_HEADER}>
-                <h3 id="parsed-heading" className={PANEL_TITLE}>What the ATS read from your PDF</h3>
-                <Link to="/resume" className='text-xs font-semibold text-violet-700 underline-offset-2 hover:underline'>
-                    Something wrong? Fix it in the builder
-                </Link>
-            </div>
+        <section aria-labelledby="parsed-heading" className='mt-[var(--space-8)]'>
+            <SectionHeading
+                id="parsed-heading"
+                size="lg"
+                title="What the ATS read"
+                aside={
+                    <Link to="/resume" className='text-[var(--color-accent-700)] no-underline hover:underline'>
+                        Something wrong? Fix it in the builder
+                    </Link>
+                }
+            />
 
-            <dl className='mt-3 grid grid-cols-1 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]'>
+            <dl className='m-0 grid grid-cols-1 text-[14px] sm:grid-cols-[9rem_minmax(0,1fr)]'>
                 {rows.map((row) => (
                     <div key={row.label} className='contents'>
-                        <dt className='border-t border-black/10 pt-2.5 text-black/60 sm:pb-2.5'>{row.label}</dt>
-                        <dd className='pb-2.5 text-[#0A0A0A] [overflow-wrap:anywhere] sm:border-t sm:border-black/10 sm:pt-2.5'>
+                        <dt className='border-t border-[var(--color-divider)] pt-[var(--space-2)] text-[13px] text-[var(--text-60)] sm:pb-[var(--space-2)]'>
+                            {row.label}
+                        </dt>
+                        <dd className='m-0 pb-[var(--space-2)] [overflow-wrap:anywhere] sm:border-t sm:border-[var(--color-divider)] sm:pt-[var(--space-2)]'>
                             {row.values.length
-                                ? row.values.map((value) => <p key={value}>{value}</p>)
-                                : <span className='font-medium text-red-700'>Not found</span>}
+                                ? row.values.map((value) => <p key={value} className='m-0'>{value}</p>)
+                                : <span className='text-[var(--color-accent-800)]'>Not found</span>}
                         </dd>
                     </div>
                 ))}

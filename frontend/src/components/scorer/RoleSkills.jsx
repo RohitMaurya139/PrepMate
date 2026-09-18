@@ -1,9 +1,11 @@
-import { FiCheck } from 'react-icons/fi'
-import { PANEL, PANEL_HEADER, PANEL_META, PANEL_TITLE } from './ui'
+import SectionHeading from '../SectionHeading'
 
-const SUBHEADING = 'mt-3.5 text-xs font-semibold uppercase tracking-wide text-black/60'
+const SUBHEADING = 'm-0 mb-[var(--space-2)] text-[11px] uppercase tracking-[0.08em] text-[var(--text-60)]'
 
-/** Skills judged against the target role: chips suit these, because each one is a single keyword. */
+/**
+ * Skills judged against the target role. Found skills are accent tags,
+ * expected-but-missing ones are outlined — no green ticks against grey.
+ */
 function RoleSkills({ skills, targetRole }) {
     const found = skills?.found ?? []
     const missing = skills?.missing ?? []
@@ -11,37 +13,44 @@ function RoleSkills({ skills, targetRole }) {
     if (!found.length && !missing.length) return null
 
     return (
-        <section aria-labelledby="skills-heading" className={PANEL}>
-            <div className={PANEL_HEADER}>
-                <h3 id="skills-heading" className={PANEL_TITLE}>Skills for {targetRole || "your target role"}</h3>
-                <span className={PANEL_META}>{found.length} found · {missing.length} missing</span>
+        <section aria-labelledby="skills-heading" className='mt-[var(--space-8)]'>
+            <SectionHeading
+                id="skills-heading"
+                size="lg"
+                title={`Skills for ${targetRole || "your target role"}`}
+                aside={<span className='tnum'>{found.length} found · {missing.length} missing</span>}
+            />
+
+            <div className='grid gap-[var(--space-4)] [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]'>
+                {found.length > 0 && (
+                    <div className='rounded-[4px] border border-[var(--color-divider)] p-[var(--space-4)]'>
+                        <h3 className={SUBHEADING}>Found in your resume</h3>
+                        <ul className='m-0 flex list-none flex-wrap gap-[6px] p-0'>
+                            {found.map((skill) => (
+                                <li key={skill} className='rounded-[3px] bg-[var(--color-accent-100)] px-[10px] py-[3px] text-[11px] tracking-[0.02em] text-[var(--color-accent-800)]'>
+                                    {skill}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+                {missing.length > 0 && (
+                    <div className='rounded-[4px] border border-[var(--color-divider)] p-[var(--space-4)]'>
+                        <h3 className={SUBHEADING}>Often expected, not found</h3>
+                        <ul className='m-0 flex list-none flex-wrap gap-[6px] p-0'>
+                            {missing.map((skill) => (
+                                <li key={skill} className='rounded-[3px] border border-[var(--color-accent)] px-[10px] py-[3px] text-[11px] tracking-[0.02em] text-[var(--color-accent-700)]'>
+                                    {skill}
+                                </li>
+                            ))}
+                        </ul>
+                        <p className='m-0 mt-[var(--space-3)] text-[12px] leading-[1.6] text-[var(--text-60)]'>
+                            Add a skill only when a project shows you have used it.
+                        </p>
+                    </div>
+                )}
             </div>
-
-            {found.length > 0 && (
-                <>
-                    <h4 className={SUBHEADING}>Found in your resume</h4>
-                    <ul className='mt-2 flex flex-wrap gap-1.5'>
-                        {found.map((skill) => (
-                            <li key={skill} className='inline-flex items-center gap-1 rounded-full border border-black/10 px-2.5 py-0.5 text-[13px] text-[#0A0A0A]'>
-                                <FiCheck className='text-green-700' aria-hidden="true" />
-                                {skill}
-                            </li>
-                        ))}
-                    </ul>
-                </>
-            )}
-
-            {missing.length > 0 && (
-                <>
-                    <h4 className={SUBHEADING}>Often expected, not found</h4>
-                    <ul className='mt-2 flex flex-wrap gap-1.5'>
-                        {missing.map((skill) => (
-                            <li key={skill} className='rounded-full border border-dashed border-black/30 px-2.5 py-0.5 text-[13px] text-black/75'>{skill}</li>
-                        ))}
-                    </ul>
-                    <p className='mt-3 text-xs leading-5 text-black/60'>Add a skill only when a project shows you have used it.</p>
-                </>
-            )}
         </section>
     )
 }

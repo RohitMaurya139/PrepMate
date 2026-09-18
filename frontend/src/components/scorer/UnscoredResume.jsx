@@ -1,13 +1,11 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiLoader, FiRefreshCw } from 'react-icons/fi'
+import { Upload } from 'lucide-react'
 import { costLabel, usePricing } from '../../hooks/usePricing'
 import { errorMessage, isInsufficientCoins } from '../../utils/axios'
+import { button, FIELD_LABEL, INPUT } from '../controls'
+import { MAX_RESUMES } from '../resumeLibrary/libraryFormat'
 import DeleteResume from './DeleteResume'
-import { PANEL, PANEL_TITLE } from './ui'
-
-const PRIMARY = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3.5 text-sm font-semibold text-white transition hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-60'
-const SECONDARY = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3.5 text-sm font-semibold text-[#0A0A0A] transition hover:border-black/40 disabled:cursor-not-allowed disabled:opacity-60'
 
 /**
  * A resume added from the JD Match page, which has no score yet: offer the
@@ -40,21 +38,21 @@ function UnscoredResume({ item, canUploadAnother = true, onScore, onReplace, onD
     }
 
     return (
-        <div className='mx-auto max-w-6xl space-y-4 px-4 pb-12 pt-6 sm:px-6'>
-            <header className='min-w-0'>
-                <p className='text-xs font-semibold uppercase tracking-wide text-black/60'>Not scored yet</p>
-                <h1 className='mt-0.5 text-2xl font-bold text-[#0A0A0A] [overflow-wrap:anywhere]'>{item.label}</h1>
+        <div className='mx-auto max-w-[1000px] px-[var(--space-4)] pb-[var(--space-10)] pt-[var(--space-6)] md:px-[var(--space-8)]'>
+            <header className='border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
+                <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>Not scored yet</p>
+                <h1 className='m-0 font-display text-[30px] font-normal leading-[1.15] tracking-[-0.02em] [overflow-wrap:anywhere]'>{item.label}</h1>
             </header>
 
-            <form onSubmit={score} noValidate className={PANEL}>
-                <h2 className={PANEL_TITLE}>Get this resume's report</h2>
-                <p className='mt-1 max-w-prose text-sm leading-6 text-black/70'>
+            <form onSubmit={score} noValidate className='mt-[var(--space-6)] max-w-[62ch]'>
+                <h2 className='m-0 font-display text-[22px] font-semibold'>Get this resume's report</h2>
+                <p className='m-0 mt-[var(--space-2)] text-[15px] leading-[1.75] text-[var(--text-70)]'>
                     This resume was added for job matching, so it has no report yet. Scoring marks it out of 100 with the
                     exact lines to fix, and lets you use it for interviews and roadmaps.
                 </p>
 
-                <label htmlFor={roleId} className='mt-4 block text-xs font-semibold uppercase tracking-wide text-black/70'>
-                    Target role <span className='font-normal normal-case text-black/60'>(optional)</span>
+                <label htmlFor={roleId} className={`${FIELD_LABEL} mt-[var(--space-5)]`}>
+                    Target role <span className='normal-case tracking-normal text-[var(--text-50)]'>(optional)</span>
                 </label>
                 <input
                     id={roleId}
@@ -64,30 +62,39 @@ function UnscoredResume({ item, canUploadAnother = true, onScore, onReplace, onD
                     disabled={scoring}
                     autoComplete="off"
                     placeholder='e.g. Full Stack Developer'
-                    className='mt-1.5 h-11 w-full max-w-sm rounded-xl border border-black/15 bg-white px-3 text-sm text-[#0A0A0A] outline-none transition focus:border-black/50 disabled:opacity-60'
+                    className={`${INPUT} max-w-[360px]`}
                 />
 
                 {scoring && (
-                    <p role="status" className='mt-3 flex items-center gap-2 text-sm text-black/60'>
-                        <FiLoader className='motion-safe:animate-spin' aria-hidden="true" /> Scoring your resume. This can take up to a minute.
+                    <p role="status" className='m-0 mt-[var(--space-3)] text-[14px] text-[var(--text-60)]'>
+                        Scoring your resume. This can take up to a minute.
                     </p>
                 )}
 
                 {error && (
-                    <p role="alert" className='mt-3 text-sm text-red-700'>
+                    <p role="alert" className='m-0 mt-[var(--space-3)] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[14px] text-[var(--color-accent-800)]'>
                         {error.message}
-                        {error.needsCoins && <> <Link to="/billing" className='font-semibold underline underline-offset-2'>Buy coins</Link></>}
+                        {error.needsCoins && (
+                            <>
+                                {" "}
+                                <Link to="/billing" className='font-semibold text-[var(--color-accent-700)] underline underline-offset-2'>Buy coins</Link>
+                            </>
+                        )}
                     </p>
                 )}
 
-                <div className='mt-4 flex flex-wrap gap-2'>
-                    <button type="submit" disabled={scoring} className={PRIMARY}>
+                <div className='mt-[var(--space-4)] flex flex-wrap gap-[var(--space-2)]'>
+                    <button type="submit" disabled={scoring} className={button("primary")}>
                         {scoring ? "Scoring…" : `Score this resume${costLabel(pricing["resume-analysis"]?.coins)}`}
                     </button>
-                    <button type="button" onClick={onReplace} disabled={scoring || !canUploadAnother}
-                        title={canUploadAnother ? undefined : "You can keep up to 5 resumes. Delete one first."}
-                        className={SECONDARY}>
-                        <FiRefreshCw aria-hidden="true" /> Upload another
+                    <button
+                        type="button"
+                        onClick={onReplace}
+                        disabled={scoring || !canUploadAnother}
+                        title={canUploadAnother ? undefined : `You can keep up to ${MAX_RESUMES} resumes. Delete one first.`}
+                        className={button("secondary")}
+                    >
+                        <Upload size={14} strokeWidth={1.6} aria-hidden="true" /> Upload another
                     </button>
                 </div>
             </form>
