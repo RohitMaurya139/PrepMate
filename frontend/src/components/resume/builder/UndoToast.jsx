@@ -15,12 +15,13 @@ function UndoToast({ action, onUndo, onDismiss }) {
     }, [action, onDismiss])
 
     return (
-        <div role='status' aria-live='polite' className='pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3'>
+        // Above the phone bottom bar (72px) there, at the foot of the window elsewhere.
+        <div role='status' aria-live='polite' className='pointer-events-none fixed inset-x-0 bottom-[84px] z-50 flex justify-center px-[var(--space-3)] md:bottom-[var(--space-4)]'>
             {action && (
-                <div className='pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-xl bg-[#111111] py-2 pl-4 pr-2 text-sm text-white shadow-[0_8px_30px_rgba(0,0,0,0.3)]'>
+                <div className='pointer-events-auto flex w-full max-w-sm items-center justify-between gap-[var(--space-3)] rounded-[4px] bg-[var(--color-ink)] py-[var(--space-2)] pl-[var(--space-4)] pr-[var(--space-2)] text-[14px] text-[var(--color-paper)] shadow-[var(--shadow-lg)]'>
                     <span>{action.label}</span>
                     <button type='button' onClick={onUndo}
-                        className='min-h-11 rounded-lg px-3 font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-h-9'>
+                        className='min-h-11 cursor-pointer rounded-[4px] px-[var(--space-3)] font-display font-semibold text-[var(--color-accent-300)] hover:bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] sm:min-h-[34px]'>
                         Undo
                     </button>
                 </div>

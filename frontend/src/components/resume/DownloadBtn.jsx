@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { FiDownload, FiFileText } from 'react-icons/fi'
+import { Download, FileText } from 'lucide-react'
 import { useReactToPrint } from 'react-to-print'
 import { downloadResumePdf } from '../../apis/pdf.api'
 import fontsCss from './templates/fonts.css?inline'
 import resumeCss from './templates/resume.css?inline'
 import { fontFacesFor, printPageCss, resolveSettings, sheetVars } from './model/print.js'
+import { BUTTON, PRIMARY_BUTTON } from './builder/styles.js'
 
 /** "Priya Sharma Resume" -> "Priya-Sharma-Resume.pdf" */
 const fileNameFor = (title, extension) =>
@@ -23,9 +24,6 @@ const saveBlob = (blob, fileName) => {
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-const SECONDARY =
-    'flex items-center gap-2 rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-black/75 transition hover:border-black/35 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 disabled:opacity-50'
-
 /**
  * Download the resume as a PDF or a Word document. Both are free.
  *
@@ -37,8 +35,11 @@ const SECONDARY =
  *
  * `placeholders` counts [X] markers left by an AI rewrite; downloading with
  * any left asks first, so one never ends up in a sent resume by accident.
+ *
+ * `formats` picks the buttons shown, so the builder can put the PDF in its
+ * header and Word beside the preview; each keeps its own busy state and notice.
  */
-function DownloadBtn({ docRef, documentTitle = 'Resume', settings, placeholders = 0, resume }) {
+function DownloadBtn({ docRef, documentTitle = 'Resume', settings, placeholders = 0, resume, formats = ['word', 'pdf'] }) {
     const [busy, setBusy] = useState(null)
     const [notice, setNotice] = useState('')
 
@@ -123,26 +124,24 @@ function DownloadBtn({ docRef, documentTitle = 'Resume', settings, placeholders 
     }
 
     return (
-        <div className='flex flex-col items-end gap-1.5'>
-            <div className='flex flex-wrap items-center justify-end gap-2'>
-                {resume && (
-                    <button type='button' onClick={downloadWord} disabled={Boolean(busy)} className={SECONDARY}
+        <div className='flex flex-col items-end'>
+            <div className='flex flex-wrap items-center justify-end gap-[var(--space-2)]'>
+                {resume && formats.includes('word') && (
+                    <button type='button' onClick={downloadWord} disabled={Boolean(busy)} className={BUTTON}
                         aria-label='Download as a Word document'>
-                        <FiFileText aria-hidden='true' />
-                        {busy === 'docx' ? 'Preparing…' : 'Word'}
+                        <FileText size={14} strokeWidth={1.6} aria-hidden='true' />
+                        {busy === 'docx' ? 'Preparing…' : 'Download Word'}
                     </button>
                 )}
-                <button
-                    type='button'
-                    onClick={downloadPdf}
-                    disabled={Boolean(busy)}
-                    className='flex items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white disabled:opacity-50'
-                >
-                    <FiDownload aria-hidden='true' />
-                    {busy === 'pdf' || busy === 'print' ? 'Preparing…' : 'Download PDF'}
-                </button>
+                {formats.includes('pdf') && (
+                    <button type='button' onClick={downloadPdf} disabled={Boolean(busy)} className={PRIMARY_BUTTON}>
+                        <Download size={14} strokeWidth={1.6} aria-hidden='true' />
+                        {busy === 'pdf' || busy === 'print' ? 'Preparing…' : 'Download PDF'}
+                    </button>
+                )}
             </div>
-            <p role='status' className='max-w-xs text-right text-xs leading-5 text-amber-800'>{notice}</p>
+            {/* Empty, and so no height, until something goes wrong: it stays mounted so the notice is announced. */}
+            <p role='status' className='m-0 mt-[6px] max-w-xs text-right text-[12px] leading-[1.6] text-[var(--color-accent-800)] empty:mt-0'>{notice}</p>
         </div>
     )
 }

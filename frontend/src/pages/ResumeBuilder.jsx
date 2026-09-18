@@ -1,12 +1,15 @@
 import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-import { FiArrowLeft, FiArrowRight, FiDownloadCloud, FiEdit3, FiEye, FiRotateCcw, FiTrash2 } from 'react-icons/fi'
+import { ArrowLeft, ArrowRight, Check, Eye, Pencil, RotateCcw, Trash2, Upload } from 'lucide-react'
 import '../components/resume/templates/fonts.css'
 import '../components/resume/templates/resume.css'
 import { scoreDraft, tailorDraft } from '../apis/builder.api'
+import AppShell from '../components/AppShell'
+import { NOTICE } from '../components/controls'
+import DownloadBtn from '../components/resume/DownloadBtn'
 import AddSectionMenu from '../components/resume/builder/AddSectionMenu'
+import FitReadout from '../components/resume/builder/FitReadout'
 import Dialog from '../components/resume/builder/ai/Dialog'
 import ScorePanel from '../components/resume/builder/ai/ScorePanel'
 import TailorDialog from '../components/resume/builder/ai/TailorDialog'
@@ -30,7 +33,7 @@ import SkillsForm from '../components/resume/builder/sections/SkillsForm'
 import SummaryForm from '../components/resume/builder/sections/SummaryForm'
 import { SAVE_STATUS_TEXT } from '../components/resume/builder/savedResumes.js'
 import { CONTACT_LABEL, STATUS_TEXT, sectionHelp } from '../components/resume/builder/sectionMeta.js'
-import { BUTTON, FIELD, LABEL, PRIMARY_BUTTON } from '../components/resume/builder/styles.js'
+import { BUTTON, CHIP, DANGER_BUTTON, FIELD, LABEL, PRIMARY_BUTTON } from '../components/resume/builder/styles.js'
 import { essentialsProgress, sectionStatus } from '../components/resume/model/completion.js'
 import { pageMetrics } from '../components/resume/model/fit.js'
 import { resumeFromProfile } from '../components/resume/model/importProfile.js'
@@ -58,9 +61,18 @@ import { useProfileImport } from '../components/resume/useProfileImport'
 import { useResumeDraft } from '../components/resume/useResumeDraft'
 import { useScaledBox } from '../components/resume/useScaledBox'
 import { useUndo } from '../components/resume/useUndo'
-import { usePricing } from '../hooks/usePricing'
+import { costLabel, usePricing } from '../hooks/usePricing'
 
 const labelFor = (resume, key) => (key === 'contact' ? CONTACT_LABEL : sectionLabel(resume, key))
+
+const ICON = { size: 14, strokeWidth: 1.6, 'aria-hidden': 'true' }
+
+/** The open section's status as a ramp step and the word; it was not shown here before. */
+const STATUS_CHIP = {
+    complete: 'border-[var(--color-accent-400)] text-[var(--color-accent-800)]',
+    partial: 'border-[var(--color-accent-600)] text-[var(--color-accent-900)]',
+    empty: 'border-[var(--color-divider)] text-[var(--text-60)]',
+}
 
 function SectionForm({ section, ...props }) {
     if (isCustomKey(section)) return <CustomSectionForm sectionKey={section} {...props} />
@@ -94,7 +106,7 @@ function SectionPicker({ resume, sections, value, onChange }) {
     const id = useId()
 
     return (
-        <div className='flex flex-col gap-1.5'>
+        <div className='flex flex-col gap-[6px]'>
             <label htmlFor={id} className={LABEL}>Section</label>
             <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={FIELD}>
                 {sections.map((key) => (
@@ -107,29 +119,32 @@ function SectionPicker({ resume, sections, value, onChange }) {
     )
 }
 
+/** Essentials done, as a 2px accent rule that fills; it was a green bar. */
 function EssentialsProgress({ resume }) {
     const { done, total } = essentialsProgress(resume)
 
     return (
-        <div className='rounded-xl border border-black/8 bg-[#FAFAFA] p-3'>
-            <p className='text-xs font-semibold text-black/70'>Essentials: {done} of {total} complete</p>
-            <div className='mt-2 h-1.5 overflow-hidden rounded-full bg-black/10' role='progressbar' aria-label='Essential sections complete'
+        <div className='pl-[9px]'>
+            <p className='m-0 text-[11px] uppercase tracking-[0.08em] text-[var(--text-55)]'>
+                Essentials · <span className='tnum'>{done} of {total}</span>
+            </p>
+            <div className='mt-[6px] h-[2px] overflow-hidden bg-[var(--color-divider)]' role='progressbar' aria-label='Essential sections complete'
                 aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-                <div className='h-full rounded-full bg-emerald-600 transition-[width] duration-300' style={{ width: `${(done / total) * 100}%` }} />
+                <div className='h-full origin-left bg-[var(--color-accent)] transition-transform duration-200 ease-out' style={{ transform: `scaleX(${done / total})` }} />
             </div>
         </div>
     )
 }
 
-function ResumeBuilder({ user, setUser }) {
+function ResumeBuilder({ user, setUser, onSignOut }) {
     const { resume, setResume, activeSection, setActiveSection, clearDraft, unreadable, saved } = useResumeDraft(user?.userId)
     const { resume: analysed } = useSelector((state) => state.resume)
     const pricing = usePricing()
-    const navigate = useNavigate()
     const undo = useUndo()
 
-    const twoPanes = useMediaQuery('(min-width: 1024px)')
-    const showNav = useMediaQuery('(min-width: 1280px)')
+    // From tablet width the panes sit side by side and wrap; below it, Edit and Preview tabs.
+    const twoPanes = useMediaQuery('(min-width: 768px)')
+    const showNav = twoPanes
 
     const [mobileView, setMobileView] = useState('edit')
     const [arranging, setArranging] = useState(false)
@@ -324,6 +339,9 @@ function ResumeBuilder({ user, setUser }) {
     }
 
     const name = resume.contact.name.trim()
+    const downloadTitle = name ? `${name} Resume` : 'Resume'
+    const draftTitle = saved.current?.title ?? 'My resume'
+    const placeholders = placeholderCount(resume)
 
     const formProps = {
         resume,
@@ -334,48 +352,53 @@ function ResumeBuilder({ user, setUser }) {
         bulletCost: pricing['resume-bullet']?.coins,
     }
 
+    const status = sectionStatus(resume, section)
+
     const editor = (
-        <div className='flex min-w-0 flex-col gap-5'>
+        <div className='flex min-w-0 flex-col gap-[var(--space-5)]'>
             {!showNav && (
-                <div className='flex flex-col gap-2'>
+                <div className='flex flex-col gap-[var(--space-2)]'>
                     <SectionPicker resume={resume} sections={sections} value={section} onChange={selectSection} />
                     <AddSectionMenu options={addOptions} onAdd={addNewSection} />
                 </div>
             )}
 
             {/* Keyed by section, so moving to another section resets the rename form and refocuses the heading. */}
-            <div key={`heading:${section}`}>
-                <p className='text-[11px] font-semibold uppercase tracking-wider text-black/40'>Section {position + 1} of {sections.length}</p>
-                <SectionHeading
-                    label={labelFor(resume, section)}
-                    standardLabel={SECTION_LABELS[section]}
-                    headingRef={bindHeading}
-                    onRename={section === 'contact' || isCustomKey(section) ? undefined : renameHeading}
-                />
-                <p className='mt-1 text-sm leading-6 text-black/55'>{sectionHelp(section)}</p>
+            <div key={`heading:${section}`} className='flex flex-wrap items-start justify-between gap-[var(--space-3)] border-b border-[var(--color-divider)] pb-[var(--space-3)]'>
+                <div className='min-w-0'>
+                    <p className='m-0 mb-[4px] text-[11px] uppercase tracking-[0.08em] text-[var(--text-55)]'>Section {position + 1} of {sections.length}</p>
+                    <SectionHeading
+                        label={labelFor(resume, section)}
+                        standardLabel={SECTION_LABELS[section]}
+                        headingRef={bindHeading}
+                        onRename={section === 'contact' || isCustomKey(section) ? undefined : renameHeading}
+                    />
+                    <p className='m-0 mt-[4px] max-w-[56ch] text-[13px] leading-[1.7] text-[var(--text-65)]'>{sectionHelp(section)}</p>
+                </div>
+                <span className={`${CHIP} ${STATUS_CHIP[status]}`}>{STATUS_TEXT[status]}</span>
             </div>
 
             <SectionForm key={`form:${section}`} section={section} {...formProps} />
 
             {removable && (
                 <div>
-                    <button type='button' onClick={removeCurrentSection} className={`${BUTTON} hover:border-red-300 hover:text-red-700`}>
-                        <FiTrash2 aria-hidden='true' /> Remove section
+                    <button type='button' onClick={removeCurrentSection} className={DANGER_BUTTON}>
+                        <Trash2 {...ICON} /> Remove section
                     </button>
                 </div>
             )}
 
-            <div className='flex items-center justify-between gap-2 border-t border-black/8 pt-4'>
+            <div className='flex flex-wrap items-center justify-between gap-[var(--space-2)] border-t border-[var(--color-divider)] pt-[var(--space-4)]'>
                 <button type='button' onClick={() => selectSection(sections[position - 1])} disabled={position === 0} className={BUTTON}>
-                    <FiArrowLeft aria-hidden='true' /> Previous
+                    <ArrowLeft {...ICON} /> Previous
                 </button>
                 {next ? (
-                    <button type='button' onClick={() => selectSection(next)} className={PRIMARY_BUTTON}>
-                        Next: {labelFor(resume, next)} <FiArrowRight aria-hidden='true' />
+                    <button type='button' onClick={() => selectSection(next)} className={`${PRIMARY_BUTTON} max-w-full`}>
+                        <span className='truncate'>Next: {labelFor(resume, next)}</span> <ArrowRight {...ICON} />
                     </button>
                 ) : !twoPanes ? (
                     <button type='button' onClick={() => setMobileView('preview')} className={PRIMARY_BUTTON}>
-                        <FiEye aria-hidden='true' /> Preview and download
+                        <Eye {...ICON} /> Preview and download
                     </button>
                 ) : null}
             </div>
@@ -397,53 +420,69 @@ function ResumeBuilder({ user, setUser }) {
             onToggleCustomise={() => setCustomising((open) => !open)}
             onChangeSettings={updateSettings}
             fit={fit}
-            downloadTitle={name ? `${name} Resume` : 'Resume'}
-            placeholders={placeholderCount(resume)}
-            onReview={() => setDialog('review')}
-            onTailor={() => setDialog('tailor')}
-            reviewCost={pricing['resume-draft-score']?.coins}
-            tailorCost={pricing['resume-tailor']?.coins}
-            reviewScore={review.data?.score}
+            showFit={!showNav}
+            downloadTitle={downloadTitle}
+            placeholders={placeholders}
+            onGoTo={goToRef}
         />
     )
 
-    return (
-        <div className='min-h-dvh bg-white text-[#0A0A0A]'>
-            <header className='sticky top-0 z-30 border-b border-black/8 bg-white/90 backdrop-blur-xl'>
-                {/* Positioned, so the resume switcher's panel lines up under the whole row. */}
-                <div className='relative mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5'>
-                    <div className='flex min-w-0 items-center gap-2'>
-                        <button type='button' onClick={() => navigate('/dashboard')} className='flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25'>
-                            <span className='text-base font-extrabold'>FresherAI</span>
-                            <span className='hidden rounded bg-black/5 px-1.5 py-0.5 text-[11px] text-black/55 lg:block'>Resume Builder</span>
-                        </button>
-                        {saved.ready && <ResumeSwitcher saved={saved} onSwitch={afterSwitch} disabled={importing} />}
-                    </div>
+    const reviewScore = review.data?.score
 
-                    <div className='flex shrink-0 items-center gap-1.5'>
-                        <span className='hidden text-xs text-black/45 md:block' aria-live='polite'>{SAVE_STATUS_TEXT[saved.status]}</span>
-                        {analysed && (
-                            <button type='button' onClick={startImport} disabled={importing} className={BUTTON}
-                                title='Fill the builder from your uploaded resume'>
-                                <FiDownloadCloud aria-hidden='true' />
-                                <span className='hidden sm:inline'>{importing ? 'Importing…' : 'Import resume'}</span>
-                                <span className='sr-only sm:hidden'>Import uploaded resume</span>
-                            </button>
-                        )}
-                        {!isResumeEmpty(resume) && (
-                            <button type='button' onClick={startOver} disabled={importing} className={BUTTON} aria-label='Start over' title='Start over'>
-                                <FiRotateCcw aria-hidden='true' />
-                            </button>
-                        )}
+    return (
+        <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
+            {/* Positioned, so the resume switcher's panel lines up under the whole row. */}
+            <header className='relative flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-b border-[var(--color-divider)] px-[var(--space-4)] py-[var(--space-3)] md:px-[var(--space-6)]'>
+                <div className='min-w-0'>
+                    <p className='m-0 mb-[2px] text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>Resume builder</p>
+                    <div className='flex min-w-0 items-center gap-[var(--space-2)]'>
+                        {/* Not a heading: the open section is the page's h1, which moving between sections focuses. */}
+                        <p className='m-0 min-w-0 truncate font-display text-[20px] font-semibold leading-[1.2]' title={draftTitle}>{draftTitle}</p>
+                        {saved.ready && <ResumeSwitcher saved={saved} onSwitch={afterSwitch} disabled={importing} />}
                     </div>
                 </div>
 
+                <span className='flex-1' />
+
+                <span className='inline-flex items-center gap-[6px] text-[12px] text-[var(--text-55)]' aria-live='polite'>
+                    {saved.status === 'saved' && <Check size={13} strokeWidth={1.8} className='text-[var(--color-accent-700)]' aria-hidden='true' />}
+                    {SAVE_STATUS_TEXT[saved.status]}
+                </span>
+
+                <div className='flex flex-wrap items-start gap-[var(--space-2)]'>
+                    {analysed && (
+                        <button type='button' onClick={startImport} disabled={importing} className={BUTTON}
+                            title='Fill the builder from your uploaded resume'>
+                            <Upload {...ICON} />
+                            {importing ? 'Importing…' : 'Import resume'}
+                        </button>
+                    )}
+                    {!isResumeEmpty(resume) && (
+                        <button type='button' onClick={startOver} disabled={importing} className={BUTTON} aria-label='Start over' title='Start over'>
+                            <RotateCcw {...ICON} />
+                        </button>
+                    )}
+                    <button type='button' onClick={() => setDialog('review')} className={BUTTON}>
+                        {Number.isFinite(reviewScore) ? `Review · ${reviewScore}/100` : `Review${costLabel(pricing['resume-draft-score']?.coins)}`}
+                    </button>
+                    <button type='button' onClick={() => setDialog('tailor')} className={BUTTON}>
+                        Tailor to a job{costLabel(pricing['resume-tailor']?.coins)}
+                    </button>
+                    <DownloadBtn docRef={sheetRef} documentTitle={downloadTitle} settings={resume.settings} placeholders={placeholders} formats={['pdf']} />
+                </div>
+
                 {!twoPanes && (
-                    <div role='tablist' aria-label='Builder view' className='mx-auto flex max-w-[1440px] gap-1 px-3 pb-2'>
-                        {[['edit', 'Edit', FiEdit3], ['preview', 'Preview', FiEye]].map(([view, label, Icon]) => (
+                    <div role='tablist' aria-label='Builder view' className='flex basis-full overflow-hidden rounded-[4px] border border-[var(--color-divider)]'>
+                        {[['edit', 'Edit', Pencil], ['preview', 'Preview', Eye]].map(([view, label, Icon], index) => (
                             <button key={view} type='button' role='tab' aria-selected={mobileView === view} onClick={() => setMobileView(view)}
-                                className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition ${mobileView === view ? 'bg-black text-white' : 'bg-black/5 text-black/60'}`}>
-                                <Icon aria-hidden='true' /> {label}
+                                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-[6px] font-display text-[13px] font-semibold ${
+                                    index > 0 ? 'border-l border-[var(--color-divider)]' : ''
+                                } ${
+                                    mobileView === view
+                                        ? 'text-[var(--color-accent-700)] shadow-[inset_0_0_0_1px_var(--color-accent)]'
+                                        : 'hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]'
+                                }`}>
+                                <Icon {...ICON} /> {label}
                             </button>
                         ))}
                     </div>
@@ -463,43 +502,57 @@ function ResumeBuilder({ user, setUser }) {
             <SyncBanner key={saved.status} saved={saved} />
 
             {unreadable && (
-                <p role='alert' className='mx-auto mt-3 max-w-[1440px] rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900'>
-                    This browser has a newer copy of your resume that this page can&apos;t read, so changes here won&apos;t be saved. Reload the page to use the latest version.
-                </p>
+                <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
+                    <p role='alert' className={`${NOTICE} m-0 mt-[var(--space-3)]`}>
+                        This browser has a newer copy of your resume that this page can&apos;t read, so changes here won&apos;t be saved. Reload the page to use the latest version.
+                    </p>
+                </div>
             )}
 
-            {/* Paused while an import runs: the import replaces whatever is typed meanwhile. */}
-            <main inert={importing} className={`mx-auto max-w-[1440px] px-3 py-5 transition-opacity sm:px-5 lg:py-8 ${importing ? 'opacity-50' : ''}`}>
-                {twoPanes ? (
-                    <div className={`grid items-start gap-6 xl:gap-8 ${showNav ? 'grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'}`}>
-                        {showNav && (
-                            <aside className='sticky top-20 flex flex-col gap-4'>
-                                <EssentialsProgress resume={resume} />
-                                <SectionNav
-                                    resume={resume}
-                                    sections={sections}
-                                    active={section}
-                                    onSelect={selectSection}
-                                    arranging={arranging}
-                                    onToggleArranging={() => setArranging((open) => !open)}
-                                    onMove={moveSection}
-                                    onToggleHidden={toggleHidden}
-                                    addOptions={addOptions}
-                                    onAdd={addNewSection}
-                                />
-                            </aside>
-                        )}
-                        <div className='min-w-0'>{editor}</div>
-                        <div className='sticky top-20 max-h-[calc(100dvh-6rem)] min-w-0 overflow-y-auto rounded-2xl bg-[#F4F4F5] p-4'>{preview}</div>
-                    </div>
-                ) : mobileView === 'edit' ? (
-                    editor
-                ) : (
-                    <div className='rounded-2xl bg-[#F4F4F5] p-3'>{preview}</div>
-                )}
-            </main>
+            {/*
+              Three panes that reflow rather than overlap: under about 1000px the
+              preview wraps beneath, full width. On a phone the Edit and Preview
+              tabs choose one; the preview stays mounted when hidden, because the
+              header's Download PDF prints its sheet.
 
-            {/* Outside <main>, which goes inert during an import. */}
+              Paused while an import runs: the import replaces whatever is typed meanwhile.
+            */}
+            <div inert={importing} className={`flex flex-wrap items-stretch transition-opacity ${importing ? 'opacity-50' : ''}`}>
+                {showNav && (
+                    <div className='min-w-[180px] flex-[0_1_200px] border-r border-[var(--color-divider)] px-[var(--space-3)] py-[var(--space-5)]'>
+                        <div className='sticky top-[var(--space-5)] flex flex-col gap-[var(--space-5)]'>
+                            <EssentialsProgress resume={resume} />
+                            <SectionNav
+                                resume={resume}
+                                sections={sections}
+                                active={section}
+                                onSelect={selectSection}
+                                arranging={arranging}
+                                onToggleArranging={() => setArranging((open) => !open)}
+                                onMove={moveSection}
+                                onToggleHidden={toggleHidden}
+                                addOptions={addOptions}
+                                onAdd={addNewSection}
+                            />
+                            <div className='border-t border-[var(--color-divider)] pt-[var(--space-3)]'>
+                                <FitReadout sheetHeight={sheetHeight} pages={pages} metrics={metrics} fit={fit} />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <div hidden={!twoPanes && mobileView !== 'edit'} className='min-w-0 flex-[1_1_400px] px-[var(--space-4)] py-[var(--space-5)] md:p-[var(--space-6)]'>
+                    {editor}
+                </div>
+
+                <aside hidden={!twoPanes && mobileView !== 'preview'} aria-label='Preview and checks'
+                    className='min-w-0 flex-[1_1_340px] border-l border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_35%,transparent)] px-[var(--space-4)] py-[var(--space-5)] md:p-[var(--space-5)]'>
+                    {/* Held in view beside a long section once the three panes sit side by side. */}
+                    <div className='lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto'>{preview}</div>
+                </aside>
+            </div>
+
+            {/* Outside the panes, which go inert during an import. */}
             <Dialog open={dialog === 'review'} onClose={() => setDialog(null)} title='Resume review'
                 description='A score out of 100, and what to fix first.'>
                 <ScorePanel resume={resume} review={review} cost={pricing['resume-draft-score']?.coins} onGoTo={goToRef} />
@@ -512,7 +565,7 @@ function ResumeBuilder({ user, setUser }) {
             </Dialog>
 
             <UndoToast action={undo.action} onUndo={undo.undoLast} onDismiss={undo.dismiss} />
-        </div>
+        </AppShell>
     )
 }
 

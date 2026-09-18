@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { NOTICE } from '../../controls'
 import { BUTTON, PRIMARY_BUTTON } from './styles.js'
 
 /**
@@ -8,14 +9,14 @@ import { BUTTON, PRIMARY_BUTTON } from './styles.js'
  */
 function ImportBanner({ status, message, code, onCancel, onRetry, onQuickImport, onDismiss }) {
     return (
-        <div className='px-3 sm:px-5'>
-            <div role='status' aria-live='polite' className='mx-auto max-w-[1440px]'>
+        <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
+            <div role='status' aria-live='polite'>
                 {status === 'loading' && (
-                    <div className='mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-[#FAFAFA] px-4 py-3'>
-                        <div className='flex min-w-0 items-center gap-3'>
+                    <div className='mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-55)] px-[var(--space-4)] py-[var(--space-3)]'>
+                        <div className='flex min-w-0 items-center gap-[var(--space-3)]'>
                             <span aria-hidden='true'
-                                className='h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-black/15 border-t-black motion-reduce:animate-none' />
-                            <p className='text-sm text-black/70'>Reading your uploaded resume. This can take up to a minute.</p>
+                                className='h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-divider)] border-t-[var(--color-accent)] motion-reduce:animate-none' />
+                            <p className='m-0 text-[14px] text-[var(--text-70)]'>Reading your uploaded resume. This can take up to a minute.</p>
                         </div>
                         <button type='button' onClick={onCancel} className={BUTTON}>Cancel</button>
                     </div>
@@ -23,16 +24,16 @@ function ImportBanner({ status, message, code, onCancel, onRetry, onQuickImport,
             </div>
 
             {status === 'error' && (
-                <div role='alert' className='mx-auto mt-3 flex max-w-[1440px] flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 lg:flex-row lg:items-center lg:justify-between'>
+                <div role='alert' className={`${NOTICE} mt-[var(--space-3)] flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between`}>
                     <div className='min-w-0'>
-                        <p className='text-sm text-amber-900'>{message}</p>
+                        <p className='m-0'>{message}</p>
                         {onQuickImport && code !== 'RESUME_REQUIRED' && (
-                            <p className='mt-1 text-xs text-amber-900/75'>
+                            <p className='m-0 mt-[4px] text-[12px] text-[var(--text-70)]'>
                                 Quick import copies your analysed resume as it is, without separate dates and bullets.
                             </p>
                         )}
                     </div>
-                    <div className='flex flex-wrap gap-2'>
+                    <div className='flex flex-wrap gap-[var(--space-2)]'>
                         {code === 'RESUME_REQUIRED' ? (
                             <Link to='/scorer' className={PRIMARY_BUTTON}>Go to Resume Scorer</Link>
                         ) : (

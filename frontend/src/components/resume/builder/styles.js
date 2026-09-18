@@ -1,30 +1,41 @@
+import { button } from "../../controls";
+
 /**
- * Tailwind class sets shared by the builder's controls. The resume sheet
- * itself is styled by templates/resume.css, never by these.
+ * Class sets shared by the builder's controls, on the design system's tokens.
+ * The resume sheet itself is styled by templates/resume.css, never by these.
  *
  * Inputs use 16px text on phones (smaller text makes iOS zoom in on focus)
  * and every control keeps a 44px touch target below the `sm` breakpoint.
  */
 
 export const FIELD =
-  "w-full min-h-11 rounded-lg border border-black/20 bg-white px-3 py-2 text-base text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition-colors placeholder:text-black/35 focus:border-black/70 focus:ring-2 focus:ring-black/10 disabled:cursor-not-allowed disabled:bg-black/[0.03] disabled:text-black/40 sm:min-h-10 sm:text-sm";
+  "w-full min-h-11 rounded-[4px] border border-[var(--color-divider)] bg-transparent px-[10px] py-[6px] text-base text-[var(--color-text)] caret-[var(--color-accent)] outline-none placeholder:text-[var(--text-50)] hover:border-[color-mix(in_srgb,var(--color-text)_45%,transparent)] focus-visible:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[14px]";
 
-export const FIELD_ISSUE = "border-amber-500 focus:border-amber-600 focus:ring-amber-500/20";
+// A field with a writing check against it: the ramp step carries it, the message beneath says why.
+export const FIELD_ISSUE = "!border-[var(--color-accent-500)] focus-visible:!border-[var(--color-accent-700)]";
 
-export const LABEL = "text-xs font-semibold text-black/70";
+export const LABEL = "text-[11px] uppercase tracking-[0.08em] text-[var(--text-65)]";
 
-export const HINT = "text-xs leading-5 text-black/50";
+export const HINT = "text-[12px] leading-[1.6] text-[var(--text-55)]";
 
-export const ISSUE = "text-xs leading-5 text-amber-800";
+export const ISSUE = "text-[12px] leading-[1.6] text-[var(--color-accent-800)]";
 
-export const BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 text-sm font-medium text-black/70 transition hover:border-black/35 hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9";
+// The shared buttons, with the phone touch target restored on top.
+const TOUCH = "max-sm:min-h-11";
 
-export const PRIMARY_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-black px-3.5 text-sm font-semibold text-white transition hover:bg-[#1f1f1f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9";
+export const BUTTON = `${button("secondary", "sm")} ${TOUCH}`;
+
+export const PRIMARY_BUTTON = `${button("primary", "sm")} ${TOUCH}`;
+
+export const GHOST_BUTTON = `${button("ghost", "sm")} ${TOUCH}`;
+
+export const DANGER_BUTTON = `${button("danger", "sm")} ${TOUCH}`;
 
 export const ICON_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-black/45 transition hover:bg-black/5 hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:w-8";
+  "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--color-divider)] text-[var(--text-70)] hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-35 sm:h-[30px] sm:w-[30px]";
 
 export const ADD_BUTTON =
-  "flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-black/20 px-3 text-sm text-black/60 transition hover:border-black/45 hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-11 w-full cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border border-dashed border-[color-mix(in_srgb,var(--color-text)_30%,transparent)] px-[var(--space-3)] font-display text-[13px] font-semibold text-[var(--color-accent-700)] hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[38px]";
+
+/** The small uppercase chip that carries a status word: complete, in progress, a count. */
+export const CHIP = "whitespace-nowrap rounded-[2px] border px-[7px] py-[2px] text-[11px] uppercase tracking-[0.08em]";

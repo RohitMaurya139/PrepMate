@@ -491,11 +491,9 @@ const runResumeBuilderTests = async (page, userId) => {
   });
 
   await test("templates, paper size and accent colour restyle the page", async () => {
-    const template = preview.getByLabel("Template", { exact: true });
-
-    await template.selectOption("modern");
+    await preview.getByRole("radio", { name: "Modern", exact: true }).check();
     await page.waitForSelector(".rt-sheet.rt-t-modern", { timeout: 5000 });
-    await template.selectOption("compact");
+    await preview.getByRole("radio", { name: "Compact", exact: true }).check();
     await page.waitForSelector(".rt-sheet.rt-t-compact", { timeout: 5000 });
 
     await preview.getByRole("button", { name: "Customise" }).click();
@@ -530,8 +528,8 @@ const runResumeBuilderTests = async (page, userId) => {
     await page.getByRole("button", { name: /^Nearly one page/ }).click({ timeout: 10000 });
 
     await preview.getByText("Prints on 2 pages").waitFor({ timeout: 10000 });
-    await preview.getByRole("button", { name: "Fit to one page" }).click();
-    await preview.getByText("Fits on one page", { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole("button", { name: "Fit to one page" }).click();
+    await preview.getByText("1 page", { exact: true }).waitFor({ timeout: 10000 });
   });
 
   await shot(page, "resume-builder-fitted");
@@ -617,8 +615,8 @@ const runResumeBuilderTests = async (page, userId) => {
       await modes.getByRole("button", { name: label }).waitFor({ timeout: 5000 });
     }
 
-    await preview.getByRole("button", { name: "Review · 5 coins" }).waitFor({ timeout: 5000 });
-    await preview.getByRole("button", { name: "Tailor to a job · 10 coins" }).waitFor({ timeout: 5000 });
+    await page.getByRole("button", { name: "Review · 5 coins" }).waitFor({ timeout: 5000 });
+    await page.getByRole("button", { name: "Tailor to a job · 10 coins" }).waitFor({ timeout: 5000 });
   });
 
   // A real model call. A provider at its quota isn't a builder defect, so that outcome is a warning.
@@ -661,7 +659,7 @@ const runResumeBuilderTests = async (page, userId) => {
   }
 
   await test("the review and tailoring open in dialogs that close again", async () => {
-    await preview.getByRole("button", { name: /^Review/ }).click();
+    await page.getByRole("button", { name: /^Review/ }).click();
 
     const reviewDialog = page.getByRole("dialog", { name: "Resume review" });
 
@@ -669,7 +667,7 @@ const runResumeBuilderTests = async (page, userId) => {
     await page.keyboard.press("Escape");
     await reviewDialog.waitFor({ state: "hidden", timeout: 5000 });
 
-    await preview.getByRole("button", { name: /^Tailor to a job/ }).click();
+    await page.getByRole("button", { name: /^Tailor to a job/ }).click();
 
     const tailorDialog = page.getByRole("dialog", { name: "Tailor to a job" });
     const submit = tailorDialog.getByRole("button", { name: "Get suggestions · 10 coins" });
@@ -692,11 +690,11 @@ const runResumeBuilderTests = async (page, userId) => {
     try {
       [download] = await Promise.all([
         page.waitForEvent("download", { timeout: 60000 }),
-        preview.getByRole("button", { name: "Download PDF", exact: true }).click(),
+        page.getByRole("button", { name: "Download PDF", exact: true }).click(),
       ]);
     } catch (error) {
       // When the server can't print, the builder says so and opens the print dialog instead.
-      const notice = (await preview.getByRole("status").allInnerTexts()).join(" ").trim();
+      const notice = (await page.getByRole("status").allInnerTexts()).join(" ").trim();
       throw new Error(notice || error.message);
     }
 

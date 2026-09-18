@@ -1,23 +1,28 @@
 import { useState } from 'react'
+import { NOTICE } from '../../controls'
 import { BUTTON, PRIMARY_BUTTON } from './styles.js'
 
+/**
+ * Amber, red and grey boxes before. Now a problem that needs the user (a
+ * conflict, a refused save) is the accent notice, and a routine wait (saves
+ * queued offline) is a quiet surface panel; the words carry the difference.
+ */
 const TONES = {
-    amber: 'border-amber-200 bg-amber-50 text-amber-950',
-    red: 'border-red-200 bg-red-50 text-red-900',
-    grey: 'border-black/10 bg-[#FAFAFA] text-black/80',
+    notice: NOTICE,
+    quiet: 'rounded-[4px] border border-[var(--color-divider)] bg-[var(--surface-55)] px-[var(--space-4)] py-[var(--space-3)] text-[14px] leading-[1.7]',
 }
 
 function Banner({ role, tone, title, detail, problem, children }) {
     return (
-        <div className='px-3 sm:px-5'>
+        <div className='px-[var(--space-4)] md:px-[var(--space-6)]'>
             <div role={role}
-                className={`mx-auto mt-3 flex max-w-[1440px] flex-col gap-3 rounded-xl border px-4 py-3 lg:flex-row lg:items-center lg:justify-between ${TONES[tone]}`}>
+                className={`mt-[var(--space-3)] flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between ${TONES[tone]}`}>
                 <div className='min-w-0'>
-                    <p className='text-sm font-semibold'>{title}</p>
-                    {detail && <p className='mt-1 text-xs leading-5 opacity-80'>{detail}</p>}
-                    {problem && <p className='mt-1 text-xs leading-5 text-red-700'>{problem}</p>}
+                    <p className='m-0 font-display text-[15px] font-semibold'>{title}</p>
+                    {detail && <p className='m-0 mt-[4px] text-[12px] leading-[1.6] text-[var(--text-70)]'>{detail}</p>}
+                    {problem && <p className='m-0 mt-[4px] text-[12px] leading-[1.6] text-[var(--color-accent-800)]'>{problem}</p>}
                 </div>
-                <div className='flex shrink-0 flex-wrap gap-2'>{children}</div>
+                <div className='flex shrink-0 flex-wrap gap-[var(--space-2)]'>{children}</div>
             </div>
         </div>
     )
@@ -54,7 +59,7 @@ function SyncBanner({ saved }) {
         }
 
         return (
-            <Banner role='alert' tone='amber' problem={problem}
+            <Banner role='alert' tone='notice' problem={problem}
                 title='This resume was changed in another tab or on another device.'
                 detail='Load latest shows that version instead of this one. Keep mine saves this version over it.'>
                 <button type='button' onClick={loadLatest} disabled={Boolean(busy)} className={BUTTON}>
@@ -69,7 +74,7 @@ function SyncBanner({ saved }) {
 
     if (saved.status === 'offline') {
         return (
-            <Banner role='status' tone='grey'
+            <Banner role='status' tone='quiet'
                 title={saved.ready ? 'Your latest changes aren’t saved to your account yet.' : 'Your saved resumes couldn’t be loaded.'}
                 detail={saved.ready
                     ? 'They’re kept on this device, and saving tries again automatically.'
@@ -81,7 +86,7 @@ function SyncBanner({ saved }) {
 
     if (saved.status === 'error') {
         return (
-            <Banner role='alert' tone='red'
+            <Banner role='alert' tone='notice'
                 title={saved.message || 'This resume couldn’t be saved to your account.'}
                 detail='Your changes are kept on this device.'>
                 <button type='button' onClick={saved.retry} className={BUTTON}>Try again</button>
