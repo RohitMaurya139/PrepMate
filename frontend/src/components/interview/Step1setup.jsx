@@ -1,5 +1,4 @@
-import { motion } from "motion/react"
-import { FiArrowLeft, FiArrowRight, FiBriefcase, FiCheck, FiCheckCircle, FiFileText, FiHome, FiUploadCloud } from 'react-icons/fi'
+import { ArrowRight, Check, FileText, Upload } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useId, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -8,6 +7,8 @@ import { startInterview } from '../../apis/interview.api'
 import { costLabel, usePricing } from '../../hooks/usePricing'
 import { errorMessage, isInsufficientCoins } from '../../utils/axios'
 import { setResume } from '../../redux/resumeSlice'
+import { button, FIELD_LABEL, INPUT } from '../controls'
+import { formatLongDay } from '../scorer/reportView'
 
 const TYPES = [
     { value: "technical", label: "Technical" },
@@ -21,29 +22,73 @@ const DIFFICULTIES = [
     { value: "hard", label: "Hard" },
 ]
 
-const QUESTION_COUNTS = [3, 6, 10].map((count) => ({ value: count, label: String(count) }))
+/**
+ * Length, as the design words it. The price is NOT on these cards: it appears
+ * once, on the confirm ticket. (The handoff's HTML also put it here, while its
+ * README called the ticket "the only place it appears"; the ticket wins.)
+ */
+const LENGTHS = [
+    { value: 3, label: "3 questions", minutes: 10 },
+    { value: 6, label: "6 questions", minutes: 20 },
+    { value: 10, label: "10 questions", minutes: 35 },
+]
 
-/** A single-choice group of buttons, exposed to assistive technology as radios. */
+const minutesFor = (count) => LENGTHS.find((length) => length.value === count)?.minutes
+
+/**
+ * The design system's .seg: one bordered group, 1px dividers between options,
+ * the chosen one carrying an inset accent ring and accent-700 text. Exposed to
+ * assistive technology as radios, as before.
+ */
 function Segmented({ label, options, value, onChange }) {
     const labelId = useId()
 
     return (
-        <div role="radiogroup" aria-labelledby={labelId}>
-            <span id={labelId} className='text-xs font-medium text-zinc-400'>{label}</span>
-            <div className='mt-1.5 flex rounded-xl bg-[#17181E] p-1 border border-white/10'>
-                {options.map((option) => (
+        <div>
+            <p id={labelId} className={FIELD_LABEL}>{label}</p>
+            <div role="radiogroup" aria-labelledby={labelId} className='inline-flex overflow-hidden rounded-[4px] border border-[var(--color-divider)]'>
+                {options.map((option, index) => (
                     <button
                         key={option.value}
                         type="button"
                         role="radio"
                         aria-checked={value === option.value}
                         onClick={() => onChange(option.value)}
-                        className={`flex-1 h-9 rounded-lg text-xs sm:text-sm font-medium transition-all ${value === option.value ? "bg-white text-black" : "text-zinc-400 hover:text-white"}`}>
+                        className={`min-h-[38px] cursor-pointer px-[12px] py-[7px] text-[13px] ${index > 0 ? "border-l border-[var(--color-divider)]" : ""} ${
+                            value === option.value
+                                ? "text-[var(--color-accent-700)] shadow-[inset_0_0_0_1px_var(--color-accent)]"
+                                : "hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]"
+                        }`}
+                    >
                         {option.label}
                     </button>
                 ))}
             </div>
         </div>
+    )
+}
+
+/** The design system's themed switch: an accent track and knob when on, a divider track when off. */
+function Switch({ checked, onChange, label }) {
+    return (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-label={label}
+            onClick={() => onChange(!checked)}
+            className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-[13px] border ${
+                checked
+                    ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
+                    : "border-[var(--color-divider)] bg-transparent"
+            }`}
+        >
+            <span
+                className={`absolute top-[3px] h-[18px] w-[18px] rounded-full transition-[left] duration-150 ease-out ${
+                    checked ? "left-[23px] bg-[var(--color-accent)]" : "left-[3px] bg-[color-mix(in_srgb,var(--color-text)_35%,transparent)]"
+                }`}
+            />
+        </button>
     )
 }
 
@@ -124,208 +169,253 @@ function Step1setup({ user, setUser }) {
     const interviewCost = pricing["interview-start"]?.coinsByQuestions?.[questionCount]
     const uploadCost = pricing["resume-analysis"]?.coins
 
+    const balance = Number.isFinite(user?.interviewCoin) ? user.interviewCoin : null
+    const shortBy = Number.isFinite(interviewCost) && balance !== null && balance < interviewCost ? interviewCost - balance : 0
+    const outOfCoins = shortBy > 0 || Boolean(error?.needsCoins)
+
+    /** The longest interview the balance still covers, offered as the cheaper way in. */
+    const affordable = [...LENGTHS]
+        .reverse()
+        .find((length) => length.value < questionCount && balance !== null && pricing["interview-start"]?.coinsByQuestions?.[length.value] <= balance)
+    const affordableCost = affordable ? pricing["interview-start"].coinsByQuestions[affordable.value] : null
+
+    const resumeName = resume?.label || resume?.fileName || resume?.suggestedRole || "Your resume"
+    const resumeScore = resume?.report?.score ?? resume?.score
+    const resumeDate = formatLongDay(resume?.report?.analysedAt ?? resume?.updatedAt)
+    const canStart = Boolean(role.trim()) && !starting && !uploading && !(useResume && !resume)
+
     return (
-        <div className='min-h-screen bg-white flex items-center justify-center p-3 sm:p-5'>
-            <motion.div
-                initial={{ opacity: 0, y: 25 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
-                className='w-full max-w-4xl bg-[#0E1016] border border-white/10 rounded-2xl sm:rounded-[24px] overflow-hidden grid lg:grid-cols-[40%_60%] shadow-[0_0_60px_rgba(255,255,255,.03)]'>
+        <div className='max-w-[1120px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
 
-                {/* left */}
+            <header className='border-b border-[var(--color-divider)] pb-[var(--space-4)]'>
+                <p className='m-0 mb-[var(--space-1)] text-[11px] uppercase tracking-[0.1em] text-[var(--color-accent-700)]'>New mock interview</p>
+                <h1 className='m-0 mb-[var(--space-2)] font-display text-[30px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[34px]'>Set the room</h1>
+                <p className='m-0 max-w-[62ch] text-[15px] leading-[1.75] text-[color-mix(in_srgb,var(--color-text)_72%,transparent)]'>
+                    Questions are written for the role, the difficulty and the company you name, and drawn from your resume
+                    when you let them be. Nothing is charged until you confirm.
+                </p>
+            </header>
 
-                <div className='p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/5 flex flex-col justify-start gap-4'>
+            <div className='mt-[var(--space-6)] grid items-start gap-[var(--space-8)] lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]'>
+
+                <form onSubmit={(event) => { event.preventDefault(); start() }} noValidate className='flex flex-col gap-[var(--space-6)]'>
 
                     <div>
-                        <button
-                            type="button"
-                            onClick={() => navigate("/dashboard")}
-                            className='inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white'>
-                            <FiArrowLeft size={12} aria-hidden="true" />
-                            <span className='text-xs text-zinc-300'>Back</span>
-                        </button>
-                        <h2 className='mt-4 text-xl sm:text-2xl font-bold text-white leading-snug'>
-                            Welcome back,<br />
-                            {user?.name}
-                        </h2>
-
-                        <p className='mt-2 text-xs sm:text-sm leading-6 text-zinc-400'>
-                            Practice realistic AI interviews, receive instant feedback,
-                            and improve before your next job interview.
+                        <label htmlFor={roleId} className={FIELD_LABEL}>Target role</label>
+                        <input
+                            id={roleId}
+                            type="text"
+                            onChange={(e) => setRole(e.target.value)}
+                            value={role}
+                            maxLength={120}
+                            placeholder='Backend Developer'
+                            className={`${INPUT} min-h-[44px] text-[16px]`}
+                        />
+                        <p className='m-0 mt-[6px] text-[12px] text-[var(--text-55)]'>
+                            The one line that shapes every question. Be specific — “Backend Developer” beats “Developer”.
                         </p>
                     </div>
 
-                    <ul className='space-y-2 sm:space-y-3'>
-                        {[
-                            "Personalized AI Questions",
-                            "Resume Based Interview",
-                            "Model Answers In Your Report",
-                            "Real Interview Experience",
-                        ].map((item) => (
-                            <motion.li key={item} whileHover={{ x: 4 }} className='flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] p-3'>
-                                <div className='w-7 h-7 shrink-0 rounded-lg bg-white flex items-center justify-center'><FiCheck className='text-black' size={13} aria-hidden="true" /></div>
-                                <span className='text-xs sm:text-sm text-zinc-300'>{item}</span>
-                            </motion.li>
-                        ))}
-                    </ul>
+                    <div className='grid gap-[var(--space-5)] [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]'>
+                        <Segmented label="Interview type" options={TYPES} value={type} onChange={setType} />
+                        <Segmented label="Difficulty" options={DIFFICULTIES} value={difficulty} onChange={setDifficulty} />
+                    </div>
 
-                </div>
-
-                {/* right */}
-                <div className='p-5 sm:p-7 flex flex-col'>
                     <div>
-                        <h2 className='text-lg sm:text-xl font-semibold text-white'>
-                            Start Interview
-                        </h2>
-                        <p className='mt-1 text-xs text-zinc-500'>
-                            Configure your interview preferences.
+                        <p id="length-label" className={FIELD_LABEL}>Length</p>
+                        <div role="radiogroup" aria-labelledby="length-label" className='grid gap-[var(--space-2)] [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]'>
+                            {LENGTHS.map((length) => {
+                                const chosen = questionCount === length.value
+
+                                return (
+                                    <button
+                                        key={length.value}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={chosen}
+                                        onClick={() => setQuestionCount(length.value)}
+                                        className={`flex cursor-pointer flex-col gap-[2px] rounded-[4px] border px-[var(--space-3)] py-[11px] text-left ${
+                                            chosen
+                                                ? "border-[var(--color-accent)] shadow-[inset_0_0_0_1px_var(--color-accent)]"
+                                                : "border-[var(--color-divider)] hover:bg-[var(--surface-55)]"
+                                        }`}
+                                    >
+                                        <span className={`font-display text-[17px] font-semibold ${chosen ? "text-[var(--color-accent-800)]" : ""}`}>{length.label}</span>
+                                        <span className={`text-[12px] ${chosen ? "text-[var(--color-accent-700)]" : "text-[var(--text-55)]"}`}>
+                                            About {length.minutes} minutes
+                                        </span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label htmlFor={companyId} className={FIELD_LABEL}>
+                            Target company <span className='text-[12px] normal-case tracking-normal text-[color-mix(in_srgb,var(--color-text)_45%,transparent)]'>optional</span>
+                        </label>
+                        <input
+                            id={companyId}
+                            type="text"
+                            onChange={(e) => setCompany(e.target.value)}
+                            value={company}
+                            maxLength={60}
+                            placeholder='Infosys, Zoho, Amazon…'
+                            className={`${INPUT} min-h-[44px] text-[16px]`}
+                        />
+                        <p className='m-0 mt-[6px] text-[12px] text-[var(--text-55)]'>
+                            Names a company's known interview style. Leave it empty for a generic product-company round.
                         </p>
                     </div>
 
-                    <div className='mt-5 flex-1 space-y-4 overflow-y-auto'>
-
-                        <div>
-                            <label htmlFor={roleId} className='text-xs font-medium text-zinc-400'>Target Role</label>
-                            <div className='mt-1.5 relative'>
-                                <FiBriefcase className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" size={14} aria-hidden="true" />
-                                <input
-                                    id={roleId}
-                                    type="text"
-                                    onChange={(e) => setRole(e.target.value)}
-                                    value={role}
-                                    maxLength={120}
-                                    placeholder='Backend Developer'
-                                    className='w-full h-11 rounded-xl bg-[#17181E] border border-white/10 pl-10 pr-4 text-sm text-white outline-none focus:border-white/30 transition' />
+                    <div className='border-t border-[var(--color-divider)] pt-[var(--space-5)]'>
+                        <div className='flex items-start justify-between gap-[var(--space-4)]'>
+                            <div>
+                                <h2 className='m-0 mb-[var(--space-1)] font-display text-[19px] font-semibold'>Draw on my resume</h2>
+                                <p className='m-0 max-w-[52ch] text-[13px] leading-[1.7] text-[var(--text-70)]'>
+                                    Questions will reference your projects and stack by name, the way a real interviewer reads your
+                                    resume before the call.
+                                </p>
                             </div>
+                            <Switch checked={useResume} onChange={setUseResume} label="Use my resume to personalise questions" />
                         </div>
 
-                        <Segmented label="Interview Type" options={TYPES} value={type} onChange={setType} />
-
-                        <div className='grid gap-4 sm:grid-cols-2'>
-                            <Segmented label="Difficulty" options={DIFFICULTIES} value={difficulty} onChange={setDifficulty} />
-                            <Segmented label="Questions" options={QUESTION_COUNTS} value={questionCount} onChange={setQuestionCount} />
-                        </div>
-
-                        <div>
-                            <label htmlFor={companyId} className='text-xs font-medium text-zinc-400'>
-                                Target Company <span className='text-zinc-600'>(optional)</span>
-                            </label>
-                            <div className='mt-1.5 relative'>
-                                <FiHome className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" size={14} aria-hidden="true" />
-                                <input
-                                    id={companyId}
-                                    type="text"
-                                    onChange={(e) => setCompany(e.target.value)}
-                                    value={company}
-                                    maxLength={60}
-                                    placeholder='Infosys, Zoho, Amazon...'
-                                    className='w-full h-11 rounded-xl bg-[#17181E] border border-white/10 pl-10 pr-4 text-sm text-white outline-none focus:border-white/30 transition' />
+                        {useResume && resume && (
+                            <div className='mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-[4px] border border-[var(--color-divider)] bg-[color-mix(in_srgb,var(--color-surface)_50%,transparent)] px-[var(--space-3)] py-[11px]'>
+                                <FileText size={16} strokeWidth={1.5} className='shrink-0 text-[var(--color-accent-700)]' aria-hidden="true" />
+                                <span className='min-w-0 flex-1'>
+                                    <span className='block truncate text-[14px]'>{resumeName}</span>
+                                    <span className='block text-[12px] text-[var(--text-55)]'>
+                                        {Number.isFinite(resumeScore) ? `Scored ${resumeScore}/100` : "Analysed"}
+                                        {resumeDate ? ` on ${resumeDate}` : ""} · your default resume
+                                    </span>
+                                </span>
+                                <Link to="/scorer" className='whitespace-nowrap text-[12px] text-[var(--color-accent-700)] no-underline hover:underline'>Change</Link>
                             </div>
-                        </div>
-
-                        <div className='rounded-xl border border-white/10 bg-[#17181E] p-4'>
-                            <div className='flex items-center justify-between gap-3'>
-                                <div>
-                                    <h3 className='text-sm font-medium text-white'>Use Resume</h3>
-                                    <p className='mt-0.5 text-xs text-zinc-500'>
-                                        AI will personalize questions using your resume.
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={useResume}
-                                    aria-label="Use my resume to personalise questions"
-                                    onClick={() => setUseResume(!useResume)}
-                                    className={`relative shrink-0 w-12 h-7 rounded-full transition ${useResume ? "bg-white" : "bg-zinc-700"}`}>
-                                    <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-black transition-all ${useResume ? "left-5.5" : "left-0.5"}`} />
-                                </button>
-                            </div>
-                        </div>
-
-                        {resume && useResume && (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className='rounded-xl border border-green-500/20 bg-green-500/5 p-4'>
-                                <div className='flex items-center gap-3'>
-                                    <div className='w-9 h-9 shrink-0 rounded-lg bg-green-500 flex items-center justify-center'>
-                                        <FiFileText size={15} className='text-white' aria-hidden="true" />
-                                    </div>
-                                    <div className='flex-1 min-w-0'>
-                                        <h4 className='text-sm font-semibold text-white'>Resume Ready <span className='text-gray-400'>({resume?.label || resume?.suggestedRole})</span></h4>
-                                        <p className='text-xs text-zinc-400'>
-                                            Resume detected successfully.
-                                        </p>
-                                    </div>
-                                    <FiCheckCircle size={18} className='text-green-400 shrink-0' aria-hidden="true" />
-                                </div>
-                            </motion.div>
                         )}
 
                         {useResume && (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className='rounded-xl border-2 border-dashed border-white/10 bg-[#17181E] p-4'>
+                            <label
+                                className='mt-[var(--space-3)] flex cursor-pointer flex-col items-center rounded-[4px] border border-dashed border-[color-mix(in_srgb,var(--color-text)_30%,transparent)] px-[var(--space-4)] py-[var(--space-4)] text-center hover:border-[var(--color-accent)] has-[:focus-visible]:border-[var(--color-accent)]'
+                            >
+                                <Upload size={18} strokeWidth={1.5} className='mb-[var(--space-2)] text-[var(--color-accent-700)]' aria-hidden="true" />
+                                <span className='text-[14px]'>{file ? file.name : resume ? "Upload a different resume" : "Upload your resume"}</span>
+                                <span className='mt-[var(--space-1)] max-w-[52ch] text-[12px] text-[var(--text-55)]'>
+                                    {resume
+                                        ? "It joins your library and is used for interviews from now on."
+                                        : "Questions are drawn from it. It joins your library and is scored when uploaded."}
+                                </span>
+                                <input type="file" className='sr-only' accept='.pdf,application/pdf'
+                                    onChange={(e) => { if (e.target.files[0]) setFile(e.target.files[0]) }} />
+                            </label>
+                        )}
 
-                                <label className='cursor-pointer flex flex-col items-center'>
-                                    <div className='w-11 h-11 rounded-xl bg-white flex items-center justify-center'><FiUploadCloud size={20} className='text-black' aria-hidden="true" /></div>
-                                    <span className='mt-3 text-sm font-semibold text-white'>Upload Resume</span>
-                                    <span className='mt-1 text-xs text-zinc-500 text-center'>
-                                        {resume
-                                            ? "Uploading a resume adds it to your library and uses it for interviews from now on."
-                                            : "Upload your resume to generate personalized interview questions."
-                                        }
-                                    </span>
-                                    <input type="file" className='sr-only' accept='.pdf,application/pdf'
-                                        onChange={(e) => { if (e.target.files[0]) setFile(e.target.files[0]) }} />
-                                </label>
-
-                                {file && (
-                                    <div className='mt-4'>
-                                        <div className='rounded-lg bg-black/20 border border-white/10 p-2.5'>
-                                            <p className='text-xs text-zinc-300 truncate'>{file.name}</p>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={uploadResume}
-                                            disabled={uploading}
-                                            className='mt-3 w-full h-10 rounded-xl bg-white text-black text-sm font-semibold hover:opacity-90 transition disabled:opacity-60'>
-                                            {uploading ? "Analyzing..." : `Upload${costLabel(uploadCost)}`}
-                                        </button>
-                                    </div>
-                                )}
-                            </motion.div>
+                        {useResume && file && (
+                            <button type="button" onClick={uploadResume} disabled={uploading} className={`${button("secondary", "sm")} mt-[var(--space-2)]`}>
+                                {uploading ? "Analysing…" : `Upload and score${costLabel(uploadCost)}`}
+                            </button>
                         )}
                     </div>
+                </form>
 
-                    {error && (
-                        <p role="alert" className='mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-300'>
-                            {error.message}
-                            {error.needsCoins && (
-                                <> <Link to="/billing" className='font-semibold text-white underline underline-offset-2'>Buy coins</Link></>
-                            )}
-                        </p>
-                    )}
+                <aside className='flex flex-col gap-[var(--space-4)] lg:sticky lg:top-[var(--space-8)]'>
 
-                    <motion.button
-                        type="button"
-                        onClick={start}
-                        whileHover={{ scale: 1.01 }}
-                        whileTap={{ scale: 0.98 }}
-                        disabled={!role.trim() || starting || uploading || (useResume && !resume)}
-                        className='mt-5 h-12 rounded-xl bg-white text-black text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40 transition'>
-                        {starting ? "Starting Interview..." : (
-                            <>Start Interview{costLabel(interviewCost)} <FiArrowRight size={15} aria-hidden="true" /></>
+                    {/* The ticket: what will run, and the price — the only place it appears. */}
+                    <section aria-labelledby="ticket-heading" className='relative overflow-hidden rounded-[4px] bg-[var(--color-ink)] p-[var(--space-5)] text-[var(--ink-text)]'>
+                        <span aria-hidden="true" className='tnum pointer-events-none absolute right-[var(--space-3)] top-[-20px] font-display text-[130px] leading-none text-[var(--color-accent)] opacity-10'>
+                            {String(questionCount).padStart(2, "0")}
+                        </span>
+
+                        <p id="ticket-heading" className='relative m-0 mb-[var(--space-3)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-300)]'>What will run</p>
+
+                        <dl className='relative m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-[var(--space-4)] gap-y-[var(--space-2)] text-[13px]'>
+                            <dt className='text-[var(--ink-text-55)]'>Role</dt>
+                            <dd className='m-0 truncate text-right font-display text-[15px]'>{role.trim() || "—"}</dd>
+                            <dt className='text-[var(--ink-text-55)]'>Type</dt>
+                            <dd className='m-0 text-right'>{TYPES.find((option) => option.value === type)?.label}</dd>
+                            <dt className='text-[var(--ink-text-55)]'>Difficulty</dt>
+                            <dd className='m-0 text-right'>{DIFFICULTIES.find((option) => option.value === difficulty)?.label}</dd>
+                            <dt className='text-[var(--ink-text-55)]'>Questions</dt>
+                            <dd className='tnum m-0 text-right'>{questionCount} · about {minutesFor(questionCount)} min</dd>
+                            <dt className='text-[var(--ink-text-55)]'>Resume</dt>
+                            <dd className='m-0 text-right'>{useResume ? (resume ? "Used" : "Needed") : "Not used"}</dd>
+                        </dl>
+
+                        <div className='relative mt-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-2)] border-t border-[rgba(243,242,242,0.18)] pt-[var(--space-3)]'>
+                            <span className='text-[13px] text-[rgba(243,242,242,0.7)]'>Cost</span>
+                            <span className='tnum font-display text-[26px]'>
+                                {Number.isFinite(interviewCost) ? interviewCost : "—"} <span className='text-[13px] text-[var(--ink-text-55)]'>coins</span>
+                            </span>
+                        </div>
+                        {balance !== null && Number.isFinite(interviewCost) && !outOfCoins && (
+                            <p className='tnum relative m-0 mt-[var(--space-1)] text-right text-[12px] text-[var(--ink-text-50)]'>
+                                Balance {balance} → {balance - interviewCost}
+                            </p>
                         )}
-                    </motion.button>
 
-                </div>
+                        {outOfCoins ? (
+                            <div className='relative mt-[var(--space-4)] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)]'>
+                                <p className='m-0 text-[13px] leading-[1.6] text-[var(--ink-text-85)]'>
+                                    {balance !== null ? <>You have <span className='tnum'>{balance}</span>. </> : null}
+                                    Nothing has been charged, and these settings are kept while you top up.
+                                </p>
+                                <div className='mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]'>
+                                    <Link
+                                        to="/billing"
+                                        className='inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-[var(--color-accent-500)] bg-[var(--ink-accent-tint-soft)] font-display text-[14px] font-semibold text-[var(--color-accent-200)] no-underline hover:bg-[var(--ink-accent-tint)]'
+                                    >
+                                        Top up coins
+                                    </Link>
+                                    {affordable && (
+                                        <button
+                                            type="button"
+                                            onClick={() => { setQuestionCount(affordable.value); setError(null) }}
+                                            className='min-h-[36px] cursor-pointer rounded-[4px] border border-[var(--ink-rule-strong)] font-display text-[13px] text-[var(--ink-text)] hover:bg-[rgba(243,242,242,0.07)]'
+                                        >
+                                            Use {affordable.value} questions · {affordableCost} coins
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {error && (
+                                    <p role="alert" className='relative m-0 mt-[var(--space-4)] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[13px] leading-[1.6] text-[var(--color-accent-200)]'>
+                                        {error.message}
+                                    </p>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={start}
+                                    disabled={!canStart}
+                                    className='relative mt-[var(--space-4)] inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-[6px] rounded-[4px] border border-[var(--color-accent-500)] bg-[var(--ink-accent-tint-soft)] px-[11px] font-display text-[15px] font-semibold text-[var(--color-accent-200)] hover:bg-[var(--ink-accent-tint)] disabled:cursor-not-allowed disabled:opacity-45'
+                                >
+                                    {starting ? "Starting…" : <>Begin interview <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" /></>}
+                                </button>
+                                <p className='relative m-0 mt-[var(--space-2)] text-center text-[11px] text-[var(--ink-text-45)]'>
+                                    Refunded in full if the interviewer fails to start.
+                                </p>
+                            </>
+                        )}
+                    </section>
 
-            </motion.div>
-
+                    <section className='rounded-[4px] border border-[var(--color-divider)] p-[var(--space-4)]'>
+                        <h3 className='m-0 mb-[11px] font-display text-[15px] font-semibold'>Before you begin</h3>
+                        <ul className='m-0 flex list-none flex-col gap-[var(--space-2)] p-0 text-[13px] leading-[1.6]'>
+                            {[
+                                "Answer out loud — the transcript is what gets marked.",
+                                "Each question has its own countdown. When it runs out, the answer is submitted as it stands.",
+                                "A coding question opens an editor in the answer column.",
+                            ].map((note) => (
+                                <li key={note} className='grid grid-cols-[16px_minmax(0,1fr)] gap-[var(--space-2)]'>
+                                    <Check size={14} strokeWidth={2} className='mt-[3px] text-[var(--color-accent-700)]' aria-hidden="true" />
+                                    <span>{note}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                </aside>
+            </div>
         </div>
     )
 }
