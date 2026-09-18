@@ -163,6 +163,22 @@ export const healthHandler = (service, checks = {}) => async (_req, res) => {
 };
 
 /**
+ * How long an idle keep-alive connection stays open, and the headers timeout
+ * that must sit above it.
+ *
+ * A proxy in front (an ALB, nginx) reuses idle connections, so this must be
+ * longer than that proxy's own idle timeout, or it sends a request down a
+ * socket the server is closing and answers 502. The default suits an ALB left
+ * at 60s. AI routes run for up to two minutes, so a load balancer in front of
+ * them has its idle timeout raised -- raise KEEP_ALIVE_TIMEOUT_MS above it.
+ */
+export const keepAliveTimeouts = () => {
+  const keepAliveTimeout = Math.max(1_000, envInt("KEEP_ALIVE_TIMEOUT_MS", 65_000));
+
+  return { keepAliveTimeout, headersTimeout: keepAliveTimeout + 5_000 };
+};
+
+/**
  * Start an Express app with graceful shutdown.
  *
  * ECS/Elastic Beanstalk send SIGTERM before replacing a task. Without this the
@@ -175,10 +191,7 @@ export const startServer = ({ app, service, port, onReady, onShutdown }) => {
     onReady?.();
   });
 
-  // Slightly above the typical 60s ALB idle timeout to avoid races where the
-  // load balancer reuses a socket the server is simultaneously closing.
-  server.keepAliveTimeout = 65_000;
-  server.headersTimeout = 70_000;
+  Object.assign(server, keepAliveTimeouts());
 
   let shuttingDown = false;
 

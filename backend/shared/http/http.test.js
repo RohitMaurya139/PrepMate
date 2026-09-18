@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { AppError, aiResultInvalid, errorHandler, isStoredShapeError } from "./http.js";
+import { AppError, aiResultInvalid, errorHandler, isStoredShapeError, keepAliveTimeouts } from "./http.js";
 
 /** Run the error handler against a minimal Express-like response. */
 const respond = (error) => {
@@ -116,6 +116,44 @@ test("unexpected failures are hidden in production", (t) => {
 
   assert.equal(res.statusCode, 500);
   assert.equal(res.body.message, "Something went wrong. Please try again.");
+});
+
+/** Set KEEP_ALIVE_TIMEOUT_MS for one test, restoring it afterwards. */
+const withKeepAlive = (t, value) => {
+  const previous = process.env.KEEP_ALIVE_TIMEOUT_MS;
+
+  if (value === undefined) delete process.env.KEEP_ALIVE_TIMEOUT_MS;
+  else process.env.KEEP_ALIVE_TIMEOUT_MS = value;
+
+  t.after(() => {
+    if (previous === undefined) delete process.env.KEEP_ALIVE_TIMEOUT_MS;
+    else process.env.KEEP_ALIVE_TIMEOUT_MS = previous;
+  });
+};
+
+test("keep-alive outlasts a default 60s ALB unless configured", (t) => {
+  withKeepAlive(t, undefined);
+
+  assert.deepEqual(keepAliveTimeouts(), { keepAliveTimeout: 65_000, headersTimeout: 70_000 });
+});
+
+test("keep-alive can be raised above a longer load balancer idle timeout", (t) => {
+  withKeepAlive(t, "135000");
+
+  // The headers timeout must stay above the keep-alive timeout.
+  assert.deepEqual(keepAliveTimeouts(), { keepAliveTimeout: 135_000, headersTimeout: 140_000 });
+});
+
+test("an unreadable keep-alive value falls back to the default", (t) => {
+  withKeepAlive(t, "soon");
+
+  assert.equal(keepAliveTimeouts().keepAliveTimeout, 65_000);
+});
+
+test("a zero keep-alive is floored rather than closing every idle connection at once", (t) => {
+  withKeepAlive(t, "0");
+
+  assert.equal(keepAliveTimeouts().keepAliveTimeout, 1_000);
 });
 
 test("stored-shape errors are recognised, and the AI failure says whether coins came back", () => {

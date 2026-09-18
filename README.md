@@ -333,6 +333,13 @@ Deployment checklist:
   beforehand.
 - **`TRUST_PROXY_HOPS=1`** on the gateway behind a single ALB, so client IPs and
   secure cookies resolve correctly.
+- **Timeouts for the AI routes** — they run for up to 120s
+  (`LLM_PROXY_TIMEOUT_MS`), but an ALB cuts a silent request off after 60s by
+  default and ECS Service Connect after 15s. Raise the ALB idle timeout to about
+  130s (and Service Connect's `perRequestTimeoutSeconds` to match, if used),
+  then set `KEEP_ALIVE_TIMEOUT_MS` on the gateway above the ALB's value (for
+  example `135000`). A keep-alive shorter than the load balancer's idle timeout
+  causes intermittent 502s.
 - **Redis must be shared**, not per-task: sessions and rate limiting both live
   there, so a per-instance cache would break both.
 - **Only the gateway is public.** The services should sit in a private subnet;
