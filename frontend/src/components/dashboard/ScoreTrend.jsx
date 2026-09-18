@@ -11,11 +11,11 @@ import { shortDate } from "./dashboardSummary"
  * tooltip, one direct end label, a legend, and a table view so no value needs
  * hovering.
  *
- * HR_STROKE is the handoff's 55% ink. The dataviz validator scores it against
- * the accent at a normal-vision ΔE of 12.0, under its 15 floor; the dash and
- * the legend carry identity for now. neutral-700 (#605d5d) — the colour the
- * design already uses for the HR dots — passes every check (ΔE 19.7) if the
- * line should be darkened. It is one constant.
+ * HR is neutral-700 (#605d5d), not the handoff's 55% ink. Against the accent,
+ * 55% ink scored a normal-vision ΔE of 12.0 on the dataviz validator — under
+ * its 15 floor, so the two lines were hard to tell apart even with full colour
+ * vision. neutral-700 passes every check (ΔE 19.7, CVD 17.1), is in the
+ * tokens, and is the colour the design already used for the HR dots.
  *
  * The x axis is real time, so gaps between interviews read honestly.
  */
@@ -23,7 +23,7 @@ import { shortDate } from "./dashboardSummary"
 const PAPER = "#f3f2f2"
 const ACCENT = "#b68235"
 const ACCENT_TEXT = "#7d5411"
-const HR_STROKE = "rgba(32,31,29,0.55)"
+const HR_STROKE = "#605d5d"
 const HR_DOT = "#605d5d"
 const GRID = "rgba(32,31,29,0.12)"
 const AXIS_TEXT = "rgba(32,31,29,0.5)"
