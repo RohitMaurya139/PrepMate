@@ -7,18 +7,20 @@ import { getPlans } from "../apis/billing.api";
  * 20-per-minute rate limit that checkout depends on. A failed request is
  * forgotten so the next component to mount can try again.
  */
-let pricingRequest = null;
+let plansRequest = null;
 
-const loadPricing = () => {
-  pricingRequest ??= getPlans()
-    .then((data) => Object.fromEntries((data?.pricing ?? []).map((item) => [item.action, item])))
-    .catch((error) => {
-      pricingRequest = null;
-      throw error;
-    });
+// The whole response is cached, so prices and plans share one request.
+const loadPlans = () => {
+  plansRequest ??= getPlans().catch((error) => {
+    plansRequest = null;
+    throw error;
+  });
 
-  return pricingRequest;
+  return plansRequest;
 };
+
+const loadPricing = () =>
+  loadPlans().then((data) => Object.fromEntries((data?.pricing ?? []).map((item) => [item.action, item])));
 
 /**
  * Prices as published by the billing service, keyed by action.
@@ -44,6 +46,32 @@ export const usePricing = () => {
   }, []);
 
   return pricing;
+};
+
+/**
+ * The coin plans on sale, as published by the billing service: price, coins
+ * and id. Empty until loaded, and after a failed fetch; `loaded` tells the two apart.
+ */
+export const usePlans = () => {
+  const [state, setState] = useState({ plans: [], loaded: false });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadPlans()
+      .then((data) => {
+        if (!cancelled) setState({ plans: data?.plans ?? [], loaded: true });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ plans: [], loaded: true });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return state;
 };
 
 /** " · 50 coins" for a button label, or "" while prices are unknown. */

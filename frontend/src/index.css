@@ -96,6 +96,7 @@
   --text-60: color-mix(in srgb, var(--color-text) 60%, transparent);
   --text-65: color-mix(in srgb, var(--color-text) 65%, transparent);
   --text-70: color-mix(in srgb, var(--color-text) 70%, transparent);
+  --text-78: color-mix(in srgb, var(--color-text) 78%, transparent);
 
   /* The surface tint at the strengths the design uses for panels and hovers. */
   --surface-30: color-mix(in srgb, var(--color-surface) 30%, transparent);

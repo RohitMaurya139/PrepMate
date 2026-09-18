@@ -357,11 +357,19 @@ function Step1setup({ user, setUser }) {
                             <div className='relative mt-[var(--space-4)] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)]'>
                                 <p className='m-0 text-[13px] leading-[1.6] text-[var(--ink-text-85)]'>
                                     {balance !== null ? <>You have <span className='tnum'>{balance}</span>. </> : null}
-                                    Nothing has been charged, and these settings are kept while you top up.
+                                    Nothing has been charged.
                                 </p>
                                 <div className='mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]'>
                                     <Link
                                         to="/billing"
+                                        state={{
+                                            shortfall: {
+                                                what: "that interview",
+                                                detail: `A ${questionCount}-question interview costs ${interviewCost} coins${balance !== null ? ` and you have ${balance}` : ""}.`,
+                                                back: "/interview",
+                                                backLabel: "Back to setup",
+                                            },
+                                        }}
                                         className='inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-[var(--color-accent-500)] bg-[var(--ink-accent-tint-soft)] font-display text-[14px] font-semibold text-[var(--color-accent-200)] no-underline hover:bg-[var(--ink-accent-tint)]'
                                     >
                                         Top up coins

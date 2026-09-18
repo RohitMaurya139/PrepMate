@@ -1,11 +1,14 @@
-import { motion } from "motion/react"
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { FiMenu, FiX } from 'react-icons/fi'
-import { GiTwoCoins } from 'react-icons/gi'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AlertCircle, Check } from 'lucide-react'
+import AppShell from '../components/AppShell'
 import PricingCard from '../components/PricingCard'
+import SectionHeading from '../components/SectionHeading'
+import { button, NOTICE } from '../components/controls'
+import { getPaymentHistory } from '../apis/billing.api'
 import api, { errorMessage } from '../utils/axios'
-import { usePricing } from '../hooks/usePricing'
+import { usePlans, usePricing } from '../hooks/usePricing'
+import { ledgerRows, planFeatures, priceRows } from '../components/billing/billingView'
 import {
     clearPendingPayment,
     isRetryableVerifyFailure,
@@ -59,39 +62,14 @@ const loadRazorpay = () => {
     return razorpayLoading
 }
 
-const plan = [
-    {
-        title: "Free",
-        price: "Free",
-        coins: 150,
-        button: "Claimed Coins",
-        popular: false,
-        disabled: true,
-        features: [
-            "150 Interview Coins",
-            "Resume Builder",
-            "Resume Scorer",
-            "Roadmap Generator",
-        ],
-    },
-    {
-        title: "Starter",
-        price: "199",
-        coins: 300,
-        button: "Buy Now",
-        popular: true,
-        disabled: false,
-        // Coins are spent per use, so no "unlimited" promises.
-        features: [
-            "300 Interview Coins",
-            "Six full mock interviews",
-            "Resume analysis & JD matching",
-            "Roadmaps & AI writing help",
-        ],
-    },
-];
-function Billing({ user, setUser }) {
-    const [showMenu, setShowMenu] = useState(false)
+/** What the sign-up grant stands for: the parts of FresherAI that never cost a coin. */
+const FREE_FEATURES = [
+    "The resume builder, with PDF and Word downloads",
+    "Five saved resumes",
+    "The keyword check in JD match",
+]
+
+function Billing({ user, setUser, onSignOut }) {
     const [processing, setProcessing] = useState(false)
     const [error, setError] = useState("")
     const [notice, setNotice] = useState("")
@@ -102,10 +80,44 @@ function Billing({ user, setUser }) {
     // until it is, so the user can always get the coins they paid for.
     const [pending, setPending] = useState(() => loadPendingPayment(browserStorage(), userId))
 
-    // Prices come from the server that charges them, so this list cannot drift.
+    // Prices and plans come from the server that charges them, so this page cannot drift.
     const pricing = usePricing()
+    const { plans: serverPlans, loaded: plansLoaded } = usePlans()
+    const [history, setHistory] = useState([])
 
     const navigate = useNavigate()
+    const location = useLocation()
+
+    const starter = serverPlans.find((item) => item.id === "starter")
+
+    // The cards Checkout is started from. handlePayment reads `title` as the
+    // plan id and `coins` for Razorpay's description, as it always has.
+    const plan = [
+        { title: "Free", heading: "Given at sign-up", price: "Free", button: "Already claimed", disabled: true, features: FREE_FEATURES },
+        ...(starter
+            ? [{
+                title: starter.label,
+                price: `₹${starter.amount}`,
+                priceNote: "one-off",
+                coins: starter.interviewCoins,
+                button: `Buy ${starter.interviewCoins} coins`,
+                popular: true,
+                disabled: false,
+                features: planFeatures(starter, pricing),
+            }]
+            : []),
+    ]
+
+    // Purchases, re-read when an earlier payment is confirmed on this page.
+    useEffect(() => {
+        let cancelled = false
+
+        getPaymentHistory()
+            .then((payments) => { if (!cancelled) setHistory(payments) })
+            .catch(() => {})
+
+        return () => { cancelled = true }
+    }, [notice])
 
     /**
      * Ask the server to verify a payment and credit its coins.
@@ -206,8 +218,9 @@ function Billing({ user, setUser }) {
                 },
 
 
+                // --color-accent, so the checkout matches the page it opens over.
                 theme: {
-                    color: "#000000",
+                    color: "#b68235",
                 },
 
             }
@@ -222,137 +235,159 @@ function Billing({ user, setUser }) {
             setProcessing(false)
         }
     }
+    const balance = user?.interviewCoin
+    const shortfall = location.state?.shortfall
+    const rows = priceRows(pricing)
+    const ledger = ledgerRows(history)
+
     return (
-        <div className='min-h-screen bg-white text-[#0A0A0A]'>
-            <motion.nav
-                initial={{ y: -60, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className='sticky top-0 z-20 border-b border-black/8 bg-white/80 backdrop-blur-xl'>
-                <div className='mx-auto flex h-12 max-w-7xl items-center justify-between px-3 sm:px-5'>
-                    <div onClick={() => navigate("/dashboard")}
-                        className='flex cursor-pointer items-center gap-1.5'>
-                        <span className='text-sm font-extrabold sm:text-base text-[#0A0A0A]'>FresherAI</span>
-                        <span className='hidden rounded bg-black/5 px-1.5 py-0.5 text-[10px] text-black/50 sm:block'>Interview Coins</span>
+        <AppShell user={user} onSignOut={onSignOut ?? (() => setUser(null))}>
+            <div className='max-w-[1000px] px-[var(--space-4)] py-[var(--space-6)] md:p-[var(--space-8)]'>
+                {/* Arrived at from an action that could not be paid for: say which, and that nothing was taken. */}
+                {shortfall && (
+                    <section className={`${NOTICE} mb-[var(--space-6)] flex flex-wrap items-start gap-[var(--space-3)]`}>
+                        <AlertCircle size={18} strokeWidth={1.8} className='mt-[3px] shrink-0 text-[var(--color-accent-700)]' aria-hidden='true' />
+                        <div className='min-w-0 flex-1'>
+                            <p className='m-0 mb-[3px] font-display text-[17px] font-semibold'>Not enough coins for {shortfall.what}</p>
+                            <p className='m-0 text-[14px] leading-[1.7] text-[var(--text-78)]'>{shortfall.detail} Nothing was charged.</p>
+                        </div>
+                        {shortfall.back && (
+                            <Link to={shortfall.back} className='whitespace-nowrap text-[13px] text-[var(--color-accent-700)] underline underline-offset-2'>
+                                {shortfall.backLabel ?? "Go back"}
+                            </Link>
+                        )}
+                    </section>
+                )}
+
+                <header className='relative grid items-center gap-[var(--space-6)] overflow-hidden rounded-[4px] bg-[var(--color-ink)] p-[var(--space-6)] text-[var(--ink-text)] md:grid-cols-[auto_minmax(0,1fr)] md:gap-[var(--space-8)]'>
+                    <span aria-hidden='true' className='tnum pointer-events-none absolute right-[var(--space-5)] top-[-24px] font-display text-[170px] leading-none text-[var(--color-accent)] opacity-10'>
+                        {balance ?? ""}
+                    </span>
+                    <div className='relative md:border-r md:border-[var(--ink-rule-strong)] md:pr-[var(--space-8)]'>
+                        <p className='m-0 mb-[var(--space-1)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-300)]'>Balance</p>
+                        <p className='tnum m-0 font-display text-[64px] font-normal leading-[0.9]'>{balance ?? "—"}</p>
+                        <p className='m-0 mt-[6px] text-[12px] text-[var(--ink-text-55)]'>coins</p>
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowMenu(!showMenu)}
-                        aria-label={showMenu ? "Hide coin prices" : "Show coin prices"}
-                        aria-expanded={showMenu}
-                        className='flex h-8 w-8 items-center justify-center rounded-lg border border-black/15 text-black/60 transition hover:border-black/35 hover:text-[#0A0A0A]'>
-                        {showMenu ? <FiX size={16} /> : <FiMenu size={16} />}
-
-
-                    </button>
-
-                    {showMenu && (
-                        <>
-                            <div onClick={() => setShowMenu(false)} className='fixed inset-0 z-30 bg-black/20 lg:hidden' />
-
-                            <div className='absolute right-1 top-11 z-40 w-[240px] max-w-[calc(100vw-24px)] rounded-xl overflow-hidden bg-[#000000]/90 backdrop-blur-2xl border border-white/10 p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.25)]'>
-                                <div className='absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent pointer-events-none' />
-
-                                <div className='relative flex items-center gap-2 border-b border-white/10 pb-3'>
-
-                                    <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-yellow-500/15 border border-yellow-400/20'>
-                                        <GiTwoCoins className='text-yellow-400 text-sm' />
-                                    </div>
-
-                                    <div>
-                                        <p className="text-[10px] text-white/40">
-                                            Available Coins
-                                        </p>
-                                        <h3 className='text-lg font-bold text-white'>{user?.interviewCoin}</h3>
-                                    </div>
-
-                                </div>
-
-                                <div className='relative mt-3.5 space-y-1.5'>
-                                    {Object.values(pricing).map((item) => (
-                                        <div key={item.action} className='flex items-center justify-between gap-2 rounded-lg bg-white/5 border border-white/8 px-2.5 py-1.5'>
-                                            <span className="text-xs text-white/70">
-                                                {item.label}
-                                                {item.coinsByQuestions && (
-                                                    <span className='text-white/40'> ({Object.keys(item.coinsByQuestions).join("/")} questions)</span>
-                                                )}
-                                            </span>
-                                            <span className="text-xs font-bold text-red-400 whitespace-nowrap">
-                                                {item.coinsByQuestions
-                                                    ? `-${Object.values(item.coinsByQuestions).join(" / ")}`
-                                                    : `-${item.coins}`}
-                                            </span>
-                                        </div>
-                                    ))}
-
-                                </div>
-
-                                <div className='relative mt-3.5 rounded-lg border border-violet-400/20 bg-violet-500/10 p-2.5'>
-                                    <p className="text-[10px] leading-4 text-violet-300">
-                                        AI features use Interview Coins. Building your resume
-                                        and downloading PDFs are free.
-                                    </p>
-
-                                </div>
-                            </div>
-
-                        </>
-                    )}
-
-                </div>
-
-            </motion.nav>
-
-            <div className='mx-auto max-w-4xl px-4 py-6'>
-
-                <div className='text-center'>
-                    <h1 className="text-3xl font-bold text-[#0A0A0A]">
-                        Interview Coins
-                    </h1>
-                    <p className="mt-2 text-sm text-black/45">
-                        Use coins for Resume Scoring, Resume Builder, AI Interviews, and Roadmap Generation.
-                    </p>
-                </div>
+                    <div className='relative'>
+                        <h1 className='m-0 mb-[var(--space-2)] font-display text-[24px] font-normal leading-[1.15] md:text-[28px]'>
+                            Coins pay for the AI work, and nothing else
+                        </h1>
+                        <p className='m-0 max-w-[56ch] text-[15px] leading-[1.75] text-[var(--ink-text-85)]'>
+                            Building a resume, keeping five of them, downloading a PDF or Word file and running the keyword check
+                            are all free. Coins are taken when a model is asked to do something, and given back in full if it fails.
+                        </p>
+                    </div>
+                </header>
 
                 {error && (
-                    <p role="alert" className='mx-auto mt-6 max-w-md rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-red-700'>
+                    <p role="alert" className='m-0 mt-[var(--space-5)] border-l-2 border-[var(--color-accent)] pl-[var(--space-3)] text-[14px] leading-[1.6] text-[var(--color-accent-800)]'>
                         {error}
                     </p>
                 )}
 
                 {notice && (
-                    <p role="status" className='mx-auto mt-6 max-w-md rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-700'>
+                    <p role="status" className='m-0 mt-[var(--space-5)] flex items-start gap-[var(--space-2)] text-[14px] leading-[1.6] text-[var(--color-accent-700)]'>
+                        <Check size={16} strokeWidth={1.8} className='mt-[3px] shrink-0' aria-hidden='true' />
                         {notice}
                     </p>
                 )}
 
                 {pending && (
-                    <div className='mx-auto mt-4 flex max-w-md flex-col items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-center text-xs text-amber-800'>
-                        <p>A payment of yours has not been confirmed yet. Confirming again will not charge you twice.</p>
+                    <div className={`${NOTICE} mt-[var(--space-5)] flex flex-wrap items-center justify-between gap-[var(--space-3)]`}>
+                        <p className='m-0'>A payment of yours has not been confirmed yet. Confirming again will not charge you twice.</p>
                         <button
                             type="button"
                             onClick={() => confirmPayment(pending, { leaveOnSuccess: true })}
                             disabled={processing}
-                            className='rounded-md bg-black px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50'>
+                            className={button("primary", "sm")}>
                             {processing ? "Confirming…" : "Confirm payment"}
                         </button>
                     </div>
                 )}
 
-                <div className='mt-8 grid place-items-center gap-3 md:grid-cols-2'>
-                    {plan.map((plan) => (
-                        <PricingCard key={plan.title}
-                            {...plan}
-                            onBuy={() => handlePayment(plan)}
-                            busy={processing} />
-                    ))
-                    }
+                <section aria-labelledby="top-up" className='mt-[var(--space-8)]'>
+                    <SectionHeading id="top-up" title="Top up" size="lg"
+                        aside={<span className='hidden sm:inline'>Paid through Razorpay · UPI, card or netbanking</span>} />
+                    <p className='m-0 -mt-[var(--space-2)] mb-[var(--space-4)] text-[12px] text-[var(--text-55)] sm:hidden'>Paid through Razorpay · UPI, card or netbanking</p>
 
-                </div>
+                    <div className='grid gap-[var(--space-4)] sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]'>
+                        {plan.map((plan) => (
+                            <PricingCard key={plan.title}
+                                {...plan}
+                                onBuy={() => handlePayment(plan)}
+                                busy={processing} />
+                        ))}
+                    </div>
+
+                    {plansLoaded && !starter && (
+                        <p role="alert" className='m-0 mt-[var(--space-3)] text-[13px] text-[var(--color-accent-800)]'>
+                            The coin plans could not be loaded. Reload the page to try again.
+                        </p>
+                    )}
+                </section>
+
+                <section aria-labelledby="action-prices" className='mt-[var(--space-8)]'>
+                    <SectionHeading id="action-prices" title="What each action costs" size="lg" />
+
+                    <div>
+                        <table className='w-full border-collapse text-[14px]'>
+                            <thead>
+                                <tr>
+                                    {["Action", "Where", "Coins"].map((heading) => (
+                                        <th key={heading} scope="col"
+                                            className={`border-b border-[var(--color-text)] py-[var(--space-2)] font-display text-[13px] font-semibold uppercase tracking-[0.04em] ${heading === "Coins" ? "text-right" : "pr-[var(--space-3)] text-left"} ${heading === "Where" ? "hidden sm:table-cell" : ""}`}>
+                                            {heading}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={3} className='border-b border-[var(--color-divider)] py-[var(--space-2)] text-[var(--text-60)]'>Loading prices…</td>
+                                    </tr>
+                                )}
+                                {rows.map((row) => (
+                                    <tr key={row.action}>
+                                        <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>{row.label}</td>
+                                        <td className='hidden border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)] text-[var(--text-60)] sm:table-cell'>{row.where}</td>
+                                        <td className='tnum whitespace-nowrap border-b border-[var(--color-divider)] py-[var(--space-2)] text-right'>{row.coins}</td>
+                                    </tr>
+                                ))}
+                                <tr>
+                                    <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>Everything else</td>
+                                    <td className='hidden border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)] text-[var(--text-60)] sm:table-cell'>
+                                        Drafts, saved resumes, PDF and Word downloads, the keyword check
+                                    </td>
+                                    <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] text-right text-[var(--color-accent-700)]'>Free</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {/* Purchases only: the billing service keeps payments, and what coins are spent on is not recorded here. */}
+                {ledger.length > 0 && (
+                    <section aria-labelledby="payments" className='mt-[var(--space-8)] border-t border-[var(--color-divider)] pt-[var(--space-4)]'>
+                        <h2 id="payments" className='m-0 mb-[var(--space-3)] font-display text-[20px] font-semibold'>Your payments</h2>
+                        <table className='w-full border-collapse text-[14px]'>
+                            <tbody>
+                                {ledger.map((row) => (
+                                    <tr key={row.id}>
+                                        <td className='whitespace-nowrap border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)] text-[var(--text-60)]'>{row.date}</td>
+                                        <td className='border-b border-[var(--color-divider)] py-[var(--space-2)] pr-[var(--space-3)]'>
+                                            {row.text}
+                                            {row.note && <span className='text-[var(--text-60)]'> · {row.note}</span>}
+                                        </td>
+                                        <td className='tnum border-b border-[var(--color-divider)] py-[var(--space-2)] text-right text-[var(--color-accent-700)]'>{row.delta}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </section>
+                )}
             </div>
-
-        </div>
+        </AppShell>
     )
 }
 
