@@ -43,7 +43,7 @@ Aapka account **15 July 2025 ke baad** bana hai, toh aap **Free plan** par ho. $
 | CloudWatch basic monitoring + 10 alarms, 100 GB data out | Free |
 | **Total** | **~$22/month** |
 
-Matlab sirf $100 credit ho toh lagbhag 4.5 mahine chalega. **Activities se credits badhao.** Billing console ke Free Tier page par list hai; EC2 instance launch karna aur AWS Budgets banana bhi usme aata hai (har activity ~$20). Isi guide mein aap dono kar loge.
+Matlab sirf $100 credit ho toh lagbhag 4.5 mahine chalega. **$154 credit** ho toh poore 6 mahine (~$136) nikal jaate hain aur ~$18 bachta hai; tab limit credits nahi, plan ki 6 mahine wali date hogi. **Activities se credits badhao.** Billing console ke Free Tier page par list hai; EC2 instance launch karna aur AWS Budgets banana bhi usme aata hai (har activity ~$20). Isi guide mein aap dono kar loge.
 
 > ⚠️ **Free plan ki sabse zaroori baat:** plan khatam hone par (6 mahine ya credits zero) account band ho jaata hai, jab tak aap **paid plan par upgrade** na karo. Billing console mein bachi hui date aur credits dekhte raho. App chalana hai toh time rehte upgrade karna.
 >
@@ -59,7 +59,7 @@ Root user (jis email se account banaya) ke paas har cheez ki unlimited power hai
 
 1. **Root par MFA lagao:** top-right mein account name → **Security credentials** → **Assign MFA device** → Authenticator app (Google Authenticator, Authy wagairah).
 2. **Roz ke kaam ke liye IAM user banao:** IAM → **Users** → **Create user**, naam jaise `prepmate-admin`, "Provide user access to the AWS Management Console" tick karo. Permissions → **Attach policies directly** → `AdministratorAccess`. Is user par bhi MFA lagao. Iske baad root se logout karo aur roz yahi user use karo. (Aage ka level: IAM Identity Center. Abhi zaroori nahi.)
-3. **Budget alert:** Billing and Cost Management → **Budgets** → **Create budget** → template **Monthly cost budget** → amount `$10` → apna email daalo. Kharcha bhaagne lage toh mail aa jayega.
+3. **Budget alert:** Billing and Cost Management → **Budgets** → **Create budget** → template **Monthly cost budget** → amount `$25` → apna email daalo. Normal kharcha ~$22/month hai, isliye $25 se upar gaya matlab kuch extra chal raha hai, aur mail aa jayega. (Isse kam amount rakhoge toh har mahine false alarm aayega.)
 
 **Check karo:** naye IAM user se login karke top-right mein uska naam dikhe, aur Budgets list mein budget dikhe.
 
@@ -221,22 +221,20 @@ aws ssm put-parameter --name /prepmate/prod/compose/DOMAIN --type String --value
 
 **Seekhoge:** private repo, deploy key (read-only SSH key).
 
-1. **GitHub par private repo:** github.com → **New repository** → name `prepmate` → **Private** → README mat add karo → Create.
-2. **Laptop se push** (repo folder mein):
+1. **Private repo pehle se hai:** `https://github.com/RohitMaurya139/PrepMate` (`origin`). Naya repo mat banao. Bas laptop par latest code push hona chahiye:
    ```bash
-   git remote add origin https://github.com/<aapka-username>/prepmate.git
-   git push -u origin main
+   git push origin main
    ```
-3. **Server par deploy key** (Session Manager, `ec2-user` ke roop mein):
+2. **Server par deploy key** (Session Manager, `ec2-user` ke roop mein):
    ```bash
    ssh-keygen -t ed25519 -C prepmate-ec2 -f ~/.ssh/id_ed25519 -N ""
    cat ~/.ssh/id_ed25519.pub
    ```
    Yeh public key GitHub repo → **Settings** → **Deploy keys** → **Add deploy key** mein paste karo. **"Allow write access" tick mat karna.** Server ko sirf code padhna hai.
-4. **Clone:**
+3. **Clone:**
    ```bash
    ssh -T git@github.com          # pehli baar "yes" likho; "successfully authenticated" aana chahiye
-   git clone git@github.com:<aapka-username>/prepmate.git ~/prepmate
+   git clone git@github.com:RohitMaurya139/PrepMate.git ~/prepmate
    ```
 
 ---
